@@ -1,6 +1,18 @@
-# Original figures — FANUC S-420i report
+# Figure index — FANUC S-420i report
 
-The source report contains eight embedded figures. The former combined thumbnail preview was removed because it reduced the readability of labels and technical details. The dimensions below are the native pixel dimensions extracted from the report; the standalone archive supplied with this project preserves these files without resizing.
+## Vector figures in this repository
+
+These scalable SVGs are the recommended visuals for the GitHub project page. They remain sharp when zoomed.
+
+| File | Content | Notes |
+| --- | --- | --- |
+| [six-axis-kinematic-chain.svg](six-axis-kinematic-chain.svg) | Conceptual six-revolute-joint serial chain | Not to scale; not a CAD drawing |
+| [dh-parameters.svg](dh-parameters.svg) | DH parameter table | Faithful vector redraw of the report table |
+| [research-workflow.svg](research-workflow.svg) | Report analysis workflow | Summarizes the report's stated topics |
+
+## Original raster figures extracted from the report
+
+The source DOCX contains eight embedded raster figures. Their native dimensions are listed below. The original files are preserved without artificial upscaling in the full-resolution archive delivered with this project in the conversation.
 
 | # | Original file | Native resolution | Description |
 | --- | --- | ---: | --- |
@@ -13,4 +25,4 @@ The source report contains eight embedded figures. The former combined thumbnail
 | 7 | `07_graphical_robot_environment.png` | 1920 × 1080 | Graphical robot environment |
 | 8 | `08_peter_corke_workspace_view.png` | 700 × 525 | Peter Corke robot/workspace visualization |
 
-**Important:** the 208 × 218 university emblem and 595 × 303 DH table are low-resolution in the original report itself. They have not been artificially enlarged and presented as high-resolution originals.
+**Source-quality note:** the university emblem and original DH table are only 208 × 218 and 595 × 303 pixels, respectively, in the submitted report. The DH table is therefore redrawn as vector artwork above instead of being enlarged and misrepresented as a high-resolution source image.

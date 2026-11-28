@@ -4,11 +4,35 @@ A MATLAB-based study of the **FANUC S-420i six-degree-of-freedom industrial robo
 
 The repository keeps two complementary layers: the organized MATLAB implementation in `matlab/`, and the **nine original student-submitted MATLAB scripts** preserved in `matlab/original/`.
 
-## Report figures
+## Technical figures — crisp vector versions
 
-The source report contains eight embedded figures: the FANUC specification sheet, robot coordinate-frame drawing, DH parameter table, MATLAB/toolbox screenshots, workspace point cloud, and robot visualizations.
+The earlier compressed contact-sheet preview has been removed. The project page now uses scalable SVG figures so labels and table entries remain sharp when zoomed. Each figure is clickable to open the full-size vector file.
 
-**Image quality note:** the earlier compressed contact-sheet preview has been removed because shrinking all eight source figures into one thumbnail made technical labels difficult to read. The figure descriptions and native pixel dimensions are listed in [FIGURE_INDEX.md](figures/FIGURE_INDEX.md). A separate archive with the original, unresized source figures is provided alongside this project in the conversation.
+### Six-axis robot structure
+
+![Conceptual FANUC S-420i six-axis kinematic chain](figures/six-axis-kinematic-chain.svg)
+
+[Open the full-size six-axis schematic](figures/six-axis-kinematic-chain.svg)
+
+*Conceptual serial-chain illustration only — not a dimensionally accurate FANUC CAD model.*
+
+### DH parameters transcribed from the report
+
+![FANUC S-420i DH parameter table](figures/dh-parameters.svg)
+
+[Open the full-size DH table](figures/dh-parameters.svg)
+
+The source report does not specify a unit for the length values in this table; the values are preserved as written.
+
+### Analysis workflow
+
+![Advanced robotics research workflow](figures/research-workflow.svg)
+
+[Open the full-size research workflow](figures/research-workflow.svg)
+
+### Original report figures
+
+The eight raster figures extracted from the report are inventoried with their native pixel dimensions in [FIGURE_INDEX.md](figures/FIGURE_INDEX.md). The vector DH table above is a readable redraw of the report's original 595 × 303 table; the original raster is not artificially upscaled.
 
 ## Project scope
 
