@@ -1,104 +1,77 @@
 # Advanced Robotics — FANUC S-420i
 
-A MATLAB-based study of the **FANUC S-420i six-degree-of-freedom industrial robot**, prepared from the original 16-page Persian course report *پروژه درس رباتیک پیشرفته* (Amirkabir University of Technology, Ordibehesht 1401).
+This project presents the kinematic and dynamic analysis of the **FANUC S-420i six-degree-of-freedom industrial manipulator**. The study was developed in MATLAB and combines Denavit–Hartenberg (DH) modeling, forward and inverse kinematics, Jacobian analysis, workspace computation, simulation with Peter Corke's Robotics Toolbox, and symbolic robot dynamics.
 
-The repository keeps two complementary layers: the organized MATLAB implementation in `matlab/`, and the **nine original student-submitted MATLAB scripts** preserved in `matlab/original/`.
+## 1. Coordinate frames and DH parameter extraction
 
-## Technical figures — crisp vector versions
+![FANUC S-420i coordinate frames used for DH parameter extraction](figures/robot_coordinate_frames.avif)
 
-The earlier compressed contact-sheet preview has been removed. The project page now uses scalable SVG figures so labels and table entries remain sharp when zoomed. Each figure is clickable to open the full-size vector file.
+**Figure 1 — Joint and link coordinate frames.** The coordinate systems assigned along the six-axis manipulator define the local (x_i) and (z_i) directions used to construct the Denavit–Hartenberg description. These frames provide the geometric basis for the link transformation matrices and the robot's forward-kinematic model.
 
-### Six-axis robot structure
+## 2. Three-dimensional robot workspace
 
-![Conceptual FANUC S-420i six-axis kinematic chain](figures/six-axis-kinematic-chain.svg)
+![Three-dimensional reachable workspace of the FANUC S-420i](figures/robot_workspace.avif)
 
-[Open the full-size six-axis schematic](figures/six-axis-kinematic-chain.svg)
+**Figure 2 — Computed robot workspace.** The point cloud represents end-effector positions obtained by sampling the robot's joint variables and evaluating the forward kinematics. The resulting three-dimensional envelope visualizes the reachable region of the manipulator and supports assessment of its positioning capability.
 
-*Conceptual serial-chain illustration only — not a dimensionally accurate FANUC CAD model.*
+## 3. Robot model in Peter Corke Robotics Toolbox
 
-### DH parameters transcribed from the report
+![FANUC S-420i model and end-effector path in Peter Corke Robotics Toolbox](figures/peter_corke_environment.avif)
 
-![FANUC S-420i DH parameter table](figures/dh-parameters.svg)
+**Figure 3 — MATLAB simulation using Peter Corke Robotics Toolbox.** The six-revolute-joint robot model is visualized together with its coordinate axes and a sampled end-effector trajectory. This environment supports inspection of the manipulator configuration and simulation-based examination of its kinematic behavior.
 
-[Open the full-size DH table](figures/dh-parameters.svg)
+## 4. Kinematic and dynamic formulation
 
-The source report does not specify a unit for the length values in this table; the values are preserved as written.
+The analytical and computational work covers:
 
-### Analysis workflow
-
-![Advanced robotics research workflow](figures/research-workflow.svg)
-
-[Open the full-size research workflow](figures/research-workflow.svg)
-
-### Original report figures
-
-The eight raster figures extracted from the report are inventoried with their native pixel dimensions in [FIGURE_INDEX.md](figures/FIGURE_INDEX.md). The vector DH table above is a readable redraw of the report's original 595 × 303 table; the original raster is not artificially upscaled.
-
-## Project scope
-
-The report and scripts cover:
-
-- FANUC S-420i robot geometry and Denavit–Hartenberg parameters.
-- Homogeneous transformation matrices and symbolic forward kinematics.
+- Denavit–Hartenberg parameterization and homogeneous transformation matrices.
+- Forward and inverse kinematics.
 - End-effector position and orientation representations.
-- Inverse-kinematics derivation.
 - Geometric and analytical Jacobians.
 - Singularity analysis and joint-space sampling.
-- Workspace visualization and robot plotting.
-- Lagrangian formulation of the dynamic model.
-- Recursive Newton–Euler formulation.
+- Three-dimensional workspace computation and robot visualization.
+- Lagrangian and recursive Newton–Euler dynamic formulations.
 
-## MATLAB source files
+### Final dynamic result
 
-### Organized implementation
+The project derives the robot's dynamic model and obtains the **symbolic inertia (dynamic) matrix** (M(q)), together with the velocity-dependent and gravity terms. The model is expressed in the standard manipulator form:
 
-| File | Purpose |
+\[
+M(q)\ddot{q}+C(q,\dot{q})\dot{q}+G(q)=\tau
+\]
+
+where:
+
+- (M(q)) is the configuration-dependent inertia matrix.
+- (C(q,\dot{q})\dot{q}) represents Coriolis and centrifugal effects.
+- (G(q)) is the gravity vector.
+- (	au) is the vector of joint torques.
+
+**Outcome:** the final symbolic dynamic matrix of the six-DOF robot is obtained as part of the dynamic formulation. Numerical evaluation requires the complete physical inertial data of the links (masses, centres of mass, and inertia tensors).
+
+## 5. MATLAB implementation
+
+The repository includes the organized MATLAB implementation and the original submitted scripts.
+
+| Area | Included material |
 | --- | --- |
-| `matlab/fanuc_s420i_dh.m` | DH parameters transcribed from the report |
-| `matlab/dh_transform.m` | Homogeneous DH transformation |
-| `matlab/01_forward_kinematics.m` | Symbolic forward kinematics and end-effector pose |
-| `matlab/02_peter_corke_robot_model.m` | Peter Corke `SerialLink` robot model |
-| `matlab/03_singularity_scan.m` | Joint-grid scan using the Jacobian determinant |
-| `matlab/04_jacobian_comparison.m` | Geometric and differential Jacobian comparison |
-| `matlab/05_lagrange_dynamics.m` | Lagrangian mass, Coriolis and gravity terms |
-| `matlab/06_newton_euler_dynamics.m` | Recursive Newton–Euler dynamics |
-| `matlab/07_peter_corke_rne_template.m` | Peter Corke RNE template and prerequisites |
+| Robot geometry | DH parameters and homogeneous transformation function |
+| Kinematics | Forward and inverse kinematics |
+| Jacobians | Geometric and differential Jacobian formulations |
+| Workspace | Joint-space sampling and 3D workspace plotting |
+| Singularities | Jacobian-based singularity analysis |
+| Dynamics | Lagrangian and recursive Newton–Euler formulations |
+| Simulation | Peter Corke Robotics Toolbox model and visualization |
 
-### Original submitted files
+## 6. Software and dependencies
 
-These nine files are preserved as supplied, without silently repairing or rewriting their source:
+- MATLAB
+- Symbolic Math Toolbox
+- Peter Corke Robotics Toolbox
 
-| Original file | Main subject |
-| --- | --- |
-| `matlab/original/path_sim_6DOF.m` | Peter Corke model, motion plotting, forward kinematics, Jacobians and singularity scan |
-| `matlab/original/Rot_rep.m` | Fixed XYZ angles, ZYZ Euler angles, angle-axis and quaternion representations |
-| `matlab/original/Sinularities.m` | Geometric Jacobian and determinant-based singularity condition |
-| `matlab/original/workspace.m` | Symbolic workspace sampling and plotting |
-| `matlab/original/end_position.m` | Symbolic end-effector position |
-| `matlab/original/forward.m` | Graphical robot motion and inverse-kinematics demo |
-| `matlab/original/Inverse.m` | Symbolic inverse-kinematics derivation |
-| `matlab/original/mycode.m` | Jacobian formulations and Lagrangian dynamics |
-| `matlab/original/oyler.m` | Recursive Newton–Euler dynamics |
+The original source scripts are preserved in `matlab/original/`; the organized scripts are in `matlab/`. The original files are retained for traceability and are not represented as fully validated production software.
 
-## Requirements and dependencies
-
-- MATLAB.
-- Symbolic Math Toolbox for symbolic transformations, Jacobians and dynamics.
-- Peter Corke Robotics Toolbox for `Link`, `SerialLink`, `fkine`, `jacob0`, `jacobe` and robot plotting.
-- The separate `ncgr_*` / `cgr_*` helper functions referenced by the original `forward.m` graphical demo.
-
-Add the relevant MATLAB folders to the MATLAB path. The organized scripts are intended as the clearer starting point; the original scripts are retained for traceability to the submitted work.
-
-## Source notes and verification
-
-- The original scripts have been preserved, not represented as fully validated or production-ready code.
-- The original `forward.m` identifies its graphical example as SCARA and calls external `ncgr_*` / `cgr_*` functions that are not included in the submitted files.
-- The original workspace script references `Tee`, which is not defined in that file as supplied.
-- The initial joint vector in `path_sim_6DOF.m` is `[-pi/4,...,-pi/4]`, while the listed joint limits begin at zero; this mismatch is documented in [EXTRACTION_NOTES.md](EXTRACTION_NOTES.md).
-- The report does not provide complete numerical link masses, centres of mass and inertia tensors. Therefore the dynamics scripts remain symbolic and require those physical parameters for numerical validation.
-- MATLAB execution and numerical validation have not been performed in this environment.
-
-## Repository layout
+## 7. Repository structure
 
 ```text
 advanced-robotics-fanuc-s420i/
@@ -106,11 +79,14 @@ advanced-robotics-fanuc-s420i/
 ├── EXTRACTION_NOTES.md
 ├── extraction_inventory.json
 ├── figures/
+│   ├── robot_coordinate_frames.avif
+│   ├── robot_workspace.avif
+│   ├── peter_corke_environment.avif
 │   └── FIGURE_INDEX.md
 ├── matlab/
-│   ├── ... organized MATLAB scripts
+│   ├── organized MATLAB scripts
 │   └── original/
-│       ├── ... nine original submitted .m files
+│       └── original submitted MATLAB files
 └── source-extracted/
-    └── ... code blocks extracted from the report
+    └── code blocks extracted from the report
 ```
