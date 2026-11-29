@@ -1,93 +1,44 @@
-# Adaptive and Resilient Control of Robotic Manipulators
+# Adaptive & Resilient Control of Robotic Manipulators
 
-This folder contains the **executable project assets and code only**. The original Word report is intentionally not included.
+This folder contains the MATLAB source code, Simulink models, and animated previews for the supplied robotics project. **The original Word report is intentionally not included in this repository.** Its technical content was used only to prepare this documentation.
 
-The submitted work has two connected parts:
+## Project overview
 
-1. **Adaptive gravity-compensated control** of an n-link robotic manipulator. The report describes online adaptation of uncertain gravity parameters, PD-type feedback, output-feedback control, trajectory tracking, and Lyapunov-based stability analysis.
-2. **Leader–follower teleoperation under communication denial-of-service (DoS) attacks.** The simulations compare communication loss and recovery strategies including zero-order hold, low-pass filtering, and first- and second-order prediction.
+The project has two main parts:
 
-## Simulation previews
+1. **Adaptive gravity-compensated control of an n-link manipulator.** The report develops an adaptive controller that updates uncertain gravity parameters online using output error, combines the estimate with PD feedback, discusses output-feedback design to avoid direct velocity measurement and repeated differentiation, and considers trajectory tracking. Stability is analyzed using Lyapunov functions.
+2. **Leader–follower control under communication denial-of-service (DoS) attacks.** The report models teleoperation between leader and follower robots and compares direct communication, zero-order hold, low-pass-filtered hold, and first- and second-order prediction during communication loss.
 
-### Master–slave manipulator response
+## Animated simulation previews
 
-![Animated preview from the supplied res3.avi simulation](figures/master_slave_tracking.gif)
+### Master–slave / leader–follower motion
 
-*GIF generated from the original `res3.avi` simulation video. It is a preview of the supplied simulation, not a newly simulated result.*
+![Master–slave simulation preview](figures/master_slave_tracking.gif)
+
+This GIF is a short preview extracted from the supplied `res3.avi` simulation video.
 
 ### Communication attack scenario
 
-![Animated preview from the supplied with_attack.avi simulation](figures/dos_attack_scenario.gif)
+![DoS attack simulation preview](figures/dos_attack_scenario.gif)
 
-*GIF generated from the original `with_attack.avi` simulation video. It illustrates the supplied communication-attack scenario.*
+This GIF is a short preview extracted from the supplied `with_attack.avi` simulation video.
 
-## Simulink models
+## Repository contents
 
-| File | Description |
-| --- | --- |
-| [`masterslave.slx`](models/masterslave.slx) | Master–slave manipulator model. The model contains adaptive-state signals such as `theta_hatdot`, auxiliary `zdot`, joint position/velocity and acceleration signals, reference trajectories, and control input paths. |
-| [`resilient2.slx`](models/resilient2.slx) | Expanded resilient-control model. It contains the adaptive manipulator signals together with a larger set of subsystems and signal-routing blocks for the resilience/attack experiments. |
-| [`manipulatorNLMPC.slx`](models/manipulatorNLMPC.slx) | Nonlinear MPC Simulink model for the two-link manipulator example, called by `MPC_manipulator.m`. |
+- `models/masterslave.slx` — Simulink model associated with the master–slave / leader–follower control study.
+- `models/resilient2.slx` — Simulink model for the resilient-control / communication-attack study.
+- `models/manipulatorNLMPC.slx` — nonlinear MPC model for a two-link manipulator, supplied inside the MPC archive.
+- `matlab/MPC_manipulator.m` — initializes a four-state, four-output, two-input nonlinear MPC controller, sets the sample time and weights, attaches the custom inequality constraint, and runs the Simulink model.
+- `matlab/manipulatorStateFcn.m` — computes the two-link manipulator state derivative using inertia, Coriolis/centrifugal, and gravity terms.
+- `matlab/getPassivityInput.m` — calculates the passivity-related transformed input using gravity compensation and position error.
+- `matlab/manipulatorIneqConFcn.m` — defines the nonlinear inequality condition using joint velocities, transformed input, and the passivity coefficient.
+- `figures/master_slave_tracking.gif` — animated preview from the master–slave simulation.
+- `figures/dos_attack_scenario.gif` — animated preview from the communication-attack simulation.
 
-## MATLAB source files
+## Running the models
 
-### Adaptive / leader–follower Simulink models
+Open the `.slx` files in MATLAB/Simulink. The nonlinear MPC example also requires the Model Predictive Control Toolbox. Keep the `matlab` folder on the MATLAB path before running `MPC_manipulator.m`. The model files may depend on MATLAB release and toolbox compatibility; they have not been claimed as independently executed in this repository update.
 
-The two top-level `.slx` files are supplied Simulink models. Open them in MATLAB/Simulink to inspect the block diagrams and run the simulations. Some blocks are S-Function blocks; successful execution may depend on the corresponding MATLAB release, installed toolboxes, and any external S-Function implementation available in the original environment.
+## Source attribution
 
-### Nonlinear MPC code
-
-| File | Role |
-| --- | --- |
-| [`MPC_manipulator.m`](matlab/MPC_manipulator.m) | Initializes a 4-state, 2-input nonlinear MPC controller, sets the sample time and weights, attaches the state and inequality-constraint functions, and opens/runs the `manipulatorNLMPC` model. |
-| [`manipulatorStateFcn.m`](matlab/manipulatorStateFcn.m) | Implements the two-link robot state-space model. It constructs the inertia matrix `H`, Coriolis matrix `C`, gravity vector `G`, computes joint accelerations, and returns the four-state derivative. |
-| [`manipulatorIneqConFcn.m`](matlab/manipulatorIneqConFcn.m) | Defines the nonlinear inequality constraint used to enforce the passivity condition based on joint velocities and the passivity input. |
-| [`getPassivityInput.m`](matlab/getPassivityInput.m) | Calculates the passivity-constrained input for the two-link manipulator using the model gravity terms, desired joint configuration, and error gain. |
-
-### MPC setup at a glance
-
-The provided driver configures:
-
-- `nlmpc(4,4,2)`: four states, four outputs, and two manipulated variables.
-- Sampling time `Ts = 0.1`.
-- Output weights `[2 1 0 0]`.
-- The custom state function `manipulatorStateFcn`.
-- The custom nonlinear inequality constraint `manipulatorIneqConFcn`.
-
-The exact numerical model parameters and formulas are preserved in the MATLAB source files.
-
-## Control methods covered in the supplied report
-
-- Online adaptation of uncertain gravity-related parameters.
-- PD-type control with adaptive gravity compensation.
-- Output-feedback design to avoid direct velocity measurement and repeated numerical differentiation.
-- Lyapunov-based stability analysis.
-- Reference trajectory tracking.
-- Leader–follower communication over a network subject to DoS interruptions.
-- Zero-order hold, low-pass filtered hold, and first-/second-order prediction during communication loss.
-
-For the trajectory-tracking example, the report specifies:
-
-`q_{r1}(t)=q_{r2}(t)=-2\cos(0.2t)+4`
-
-and reports a link-motion bound of 6.5 degrees for that case. Controller gains and simulation conditions should be taken from the original report when reproducing the exact figures.
-
-## Running the files
-
-1. Open MATLAB with Simulink and the required Model Predictive Control functionality installed.
-2. Add the `matlab/` folder to the MATLAB path.
-3. Open the desired `.slx` file from `models/`.
-4. For the MPC example, run `matlab/MPC_manipulator.m` from a working directory where the `models/` folder is accessible, or adjust the model path accordingly.
-5. If MATLAB reports missing S-Functions or model dependencies, restore the matching dependencies from the original development environment before running.
-
-**Validation note:** the files are organized and documented here, but MATLAB/Simulink execution has not been performed in this environment. The GIFs are extracted previews of the two supplied AVI videos.
-
-## Original project credits
-
-- Hadi Jafar-khani
-- Seyed Hossein Seyed Hosseini
-- Mohammad Hossein Shirvani
-- Advisor: Dr. Iman Sharifi
-- Amirkabir University of Technology (Tehran Polytechnic), Faculty of Electrical Engineering
-- Original report date: Mordad 1401 (August 2022)
-
+The project materials identify the original report authors as Hadi Jafar-khani, Seyed Hossein Seyed Hosseini, and Mohammad Hossein Shirvani, with Dr. Iman Sharifi as advisor, Amirkabir University of Technology, Mordad 1401 (August 2022). The report itself is not uploaded.

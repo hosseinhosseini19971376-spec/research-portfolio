@@ -1,5 +1,5 @@
 ### Adaptive & Resilient Control of Robotic Manipulators
 
-Adaptive gravity compensation and leader–follower manipulator control under communication DoS attacks. The project report describes Lyapunov-based adaptive control, output feedback, trajectory tracking, and signal-hold / prediction strategies for communication interruptions.
+MATLAB/Simulink study of adaptive gravity compensation, leader–follower teleoperation, and resilience to communication DoS attacks. Includes source functions for two-link nonlinear MPC and animated previews extracted from the supplied simulation videos.
 
-[Project overview](./README.md)
+[Project code, models & GIFs](./README.md)
