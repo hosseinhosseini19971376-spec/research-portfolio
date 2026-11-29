@@ -1,61 +1,93 @@
-# Adaptive & Resilient Control of Robotic Manipulators
+# Adaptive and Resilient Control of Robotic Manipulators
 
-This project package documents two related control topics from the supplied project report:
+This folder contains the **executable project assets and code only**. The original Word report is intentionally not included.
 
-1. **Adaptive gravity-compensated manipulator control** — online estimation of uncertain gravity-related parameters, PD-style feedback, output-feedback design, trajectory tracking, and Lyapunov-based stability analysis.
-2. **Leader–follower control under communication denial-of-service (DoS) attacks** — comparison of unprotected communication, zero-order hold, low-pass-filtered hold, and first- and second-order prediction strategies for reconstructing reference signals during communication interruptions.
+The submitted work has two connected parts:
 
-## Source materials
+1. **Adaptive gravity-compensated control** of an n-link robotic manipulator. The report describes online adaptation of uncertain gravity parameters, PD-type feedback, output-feedback control, trajectory tracking, and Lyapunov-based stability analysis.
+2. **Leader–follower teleoperation under communication denial-of-service (DoS) attacks.** The simulations compare communication loss and recovery strategies including zero-order hold, low-pass filtering, and first- and second-order prediction.
 
-The submitted archive contains:
+## Simulation previews
 
-- `masterslave.slx` — MATLAB/Simulink master–slave / leader–follower model.
-- `resilient2.slx` — expanded resilient-control Simulink model.
-- `MPC.rar` — nested MPC archive, including the manipulator MPC driver, state and inequality-constraint functions, passivity-input helper, and nonlinear MPC Simulink model.
-- `Project Report.docx` — original Persian academic report.
-- `res3.avi` — master–slave manipulator simulation video.
-- `with_attack.avi` — simulation video for the communication-attack scenario.
+### Master–slave manipulator response
 
-## Technical scope described in the report
+![Animated preview from the supplied res3.avi simulation](figures/master_slave_tracking.gif)
 
-### Adaptive gravity compensation
+*GIF generated from the original `res3.avi` simulation video. It is a preview of the supplied simulation, not a newly simulated result.*
 
-The report considers robot-manipulator dynamics with inertia, Coriolis/centrifugal, gravity, and friction terms. It develops online estimation of uncertain gravity-related parameters and uses the estimate in a PD-type control structure. The report also discusses output feedback to avoid direct velocity measurement and repeated numerical differentiation, and includes trajectory-tracking analysis.
+### Communication attack scenario
 
-One reported trajectory is:
+![Animated preview from the supplied with_attack.avi simulation](figures/dos_attack_scenario.gif)
 
-`q_{r1}(t) = q_{r2}(t) = -2 cos(0.2t) + 4`
+*GIF generated from the original `with_attack.avi` simulation video. It illustrates the supplied communication-attack scenario.*
 
-The report states a link-motion bound of 6.5 degrees for this case. Exact controller gains are left to the original report to avoid transcription errors.
+## Simulink models
 
-### Leader–follower DoS resilience
+| File | Description |
+| --- | --- |
+| [`masterslave.slx`](models/masterslave.slx) | Master–slave manipulator model. The model contains adaptive-state signals such as `theta_hatdot`, auxiliary `zdot`, joint position/velocity and acceleration signals, reference trajectories, and control input paths. |
+| [`resilient2.slx`](models/resilient2.slx) | Expanded resilient-control model. It contains the adaptive manipulator signals together with a larger set of subsystems and signal-routing blocks for the resilience/attack experiments. |
+| [`manipulatorNLMPC.slx`](models/manipulatorNLMPC.slx) | Nonlinear MPC Simulink model for the two-link manipulator example, called by `MPC_manipulator.m`. |
 
-The report studies how communication interruption affects a remotely controlled follower manipulator and compares:
-- unprotected communication;
-- zero-order hold (ZOH);
-- hold combined with a low-pass filter;
-- hold with first-order prediction;
-- hold with second-order prediction.
+## MATLAB source files
 
-The report describes smoother signals with filtering but notes the delay introduced by filtering. It reports improvements with prediction methods, while noting that discontinuities may remain. These are qualitative conclusions from the supplied report, not an independently measured ranking.
+### Adaptive / leader–follower Simulink models
 
-## MATLAB / Simulink use
+The two top-level `.slx` files are supplied Simulink models. Open them in MATLAB/Simulink to inspect the block diagrams and run the simulations. Some blocks are S-Function blocks; successful execution may depend on the corresponding MATLAB release, installed toolboxes, and any external S-Function implementation available in the original environment.
 
-Open the supplied `.slx` models in a compatible MATLAB/Simulink installation. Extract `MPC.rar` with a RAR5-capable utility before inspecting its MATLAB scripts and nonlinear MPC model.
+### Nonlinear MPC code
 
-The exact MATLAB release, external toolbox requirements, and availability of all workspace variables or custom S-Functions must be checked in the target MATLAB environment. The files have not been represented as independently executed or numerically validated here.
+| File | Role |
+| --- | --- |
+| [`MPC_manipulator.m`](matlab/MPC_manipulator.m) | Initializes a 4-state, 2-input nonlinear MPC controller, sets the sample time and weights, attaches the state and inequality-constraint functions, and opens/runs the `manipulatorNLMPC` model. |
+| [`manipulatorStateFcn.m`](matlab/manipulatorStateFcn.m) | Implements the two-link robot state-space model. It constructs the inertia matrix `H`, Coriolis matrix `C`, gravity vector `G`, computes joint accelerations, and returns the four-state derivative. |
+| [`manipulatorIneqConFcn.m`](matlab/manipulatorIneqConFcn.m) | Defines the nonlinear inequality constraint used to enforce the passivity condition based on joint velocities and the passivity input. |
+| [`getPassivityInput.m`](matlab/getPassivityInput.m) | Calculates the passivity-constrained input for the two-link manipulator using the model gravity terms, desired joint configuration, and error gain. |
 
-## Attribution
+### MPC setup at a glance
 
-**Original report authors:** Hadi Jafar-khani, Seyed Hossein Seyed Hosseini, Mohammad Hossein Shirvani  
-**Advisor:** Dr. Iman Sharifi  
-**Institution:** Amirkabir University of Technology (Tehran Polytechnic), Faculty of Electrical Engineering  
-**Report date:** Mordad 1401 (August 2022)
+The provided driver configures:
 
----
+- `nlmpc(4,4,2)`: four states, four outputs, and two manipulated variables.
+- Sampling time `Ts = 0.1`.
+- Output weights `[2 1 0 0]`.
+- The custom state function `manipulatorStateFcn`.
+- The custom nonlinear inequality constraint `manipulatorIneqConFcn`.
 
-## خلاصه فارسی
+The exact numerical model parameters and formulas are preserved in the MATLAB source files.
 
-این پروژه دو موضوع مرتبط در کنترل بازوهای رباتیکی را پوشش می‌دهد: کنترل تطبیقی با تخمین برخط پارامترهای مرتبط با گرانش و کنترل رهبر–پیرو در برابر حملات منع سرویس ارتباطی. گزارش، ساختار کنترل PD تطبیقی، فیدبک خروجی، تعقیب مسیر و استدلال پایداری لیاپانوف را بررسی می‌کند. در بخش دوم، نگهدارنده مرتبه صفر، فیلتر پایین‌گذر و پیش‌بینی مرتبه اول و دوم برای بازسازی سیگنال مرجع هنگام قطع ارتباط مقایسه شده‌اند.
+## Control methods covered in the supplied report
 
-برای معادلات کامل، بهره‌های کنترلی و جزئیات نتایج، به گزارش اصلی پروژه مراجعه شود.
+- Online adaptation of uncertain gravity-related parameters.
+- PD-type control with adaptive gravity compensation.
+- Output-feedback design to avoid direct velocity measurement and repeated numerical differentiation.
+- Lyapunov-based stability analysis.
+- Reference trajectory tracking.
+- Leader–follower communication over a network subject to DoS interruptions.
+- Zero-order hold, low-pass filtered hold, and first-/second-order prediction during communication loss.
+
+For the trajectory-tracking example, the report specifies:
+
+`q_{r1}(t)=q_{r2}(t)=-2\cos(0.2t)+4`
+
+and reports a link-motion bound of 6.5 degrees for that case. Controller gains and simulation conditions should be taken from the original report when reproducing the exact figures.
+
+## Running the files
+
+1. Open MATLAB with Simulink and the required Model Predictive Control functionality installed.
+2. Add the `matlab/` folder to the MATLAB path.
+3. Open the desired `.slx` file from `models/`.
+4. For the MPC example, run `matlab/MPC_manipulator.m` from a working directory where the `models/` folder is accessible, or adjust the model path accordingly.
+5. If MATLAB reports missing S-Functions or model dependencies, restore the matching dependencies from the original development environment before running.
+
+**Validation note:** the files are organized and documented here, but MATLAB/Simulink execution has not been performed in this environment. The GIFs are extracted previews of the two supplied AVI videos.
+
+## Original project credits
+
+- Hadi Jafar-khani
+- Seyed Hossein Seyed Hosseini
+- Mohammad Hossein Shirvani
+- Advisor: Dr. Iman Sharifi
+- Amirkabir University of Technology (Tehran Polytechnic), Faculty of Electrical Engineering
+- Original report date: Mordad 1401 (August 2022)
+
