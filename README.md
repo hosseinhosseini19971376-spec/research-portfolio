@@ -10,3 +10,4 @@ M.Sc. in Electrical Engineering (Control), Amirkabir University of Technology
 | [Deaerator Digital Twin & HIL](03-deaerator-hil/) | Python deaerator simulation and SCADA integrated with an STM32F103C8Tx hardware-in-the-loop controller. |
 | [Optimal Control Exercises](optimal-control-exercises/) | Dynamic programming, HJB/Riccati, Hamiltonian LQR/LQT, and Pontryagin bounded-input control for delayed teleoperation. |
 | [Advanced Robotics — FANUC S-420i](advanced-robotics-fanuc-s420i/) | Six-DOF FANUC manipulator: DH frame assignment, forward/inverse kinematics, Jacobians, 3D workspace, Peter Corke simulation, and symbolic dynamic inertia-matrix derivation. |
+| [Adaptive & Resilient Control of Robotic Manipulators](adaptive-resilient-robot-control/) | Adaptive gravity compensation, leader–follower teleoperation, and resilience to communication DoS attacks. |
