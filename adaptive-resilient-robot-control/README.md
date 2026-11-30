@@ -39,13 +39,13 @@ The report also examines a more demanding case with a stronger attack and a more
 
 **Master–slave tracking — `res3.avi` source**
 
-![Master–slave tracking simulation](figures/master_slave_tracking.gif)
+![Master–slave tracking simulation](assets/gifs/master-slave-motion.gif)
 
 This animated preview is extracted from the supplied master–slave simulation video and accompanies the adaptive / tracking model description.
 
 **Communication attack — `with_attack.avi` source**
 
-![Leader–follower simulation under communication attack](figures/dos_attack_scenario.gif)
+![Leader–follower simulation under communication attack](assets/gifs/attack-scenario.gif)
 
 This animated preview is extracted from the supplied attack-scenario video and accompanies the DoS-resilience discussion.
 
@@ -65,9 +65,10 @@ The `matlab/` directory contains the MATLAB functions extracted from the nested 
 ```text
 adaptive-resilient-robot-control/
 ├── README.md
-├── figures/
-│   ├── master_slave_tracking.gif
-│   └── dos_attack_scenario.gif
+├── assets/
+│   ├── masterslave-thumbnail.png
+│   ├── resilient2-thumbnail.png
+│   └── gifs/
 ├── matlab/
 │   ├── MPC_manipulator.m
 │   ├── getPassivityInput.m
