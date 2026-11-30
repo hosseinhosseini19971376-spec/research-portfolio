@@ -2,8 +2,6 @@
 
 This project contains MATLAB/Simulink models and MATLAB source code for two related studies: adaptive gravity compensation for robot manipulators, and leader–follower teleoperation under communication denial-of-service (DoS) attacks.
 
-> **Repository contents:** source code, Simulink models, technical explanations, and GIF previews generated from the supplied simulation videos. The original Word report and raw AVI videos are intentionally not included.
-
 ## 1. Adaptive gravity-compensated control
 
 The adaptive-control study addresses uncertain gravity parameters in nonlinear robot-manipulator dynamics. The controller updates the gravity-related parameter estimate online using output error and combines the estimate with PD feedback. The supplied report also develops an output-feedback form to avoid direct velocity measurement and repeated numerical differentiation, and evaluates trajectory tracking.
@@ -21,6 +19,10 @@ The report specifies a 6.5-degree link-motion bound for the tracking case.
 - `models/masterslave.slx` — adaptive manipulator / master–slave model. The model contains adaptive parameter and auxiliary-state signals such as `theta_hatdot`, `zdot`, `q`, `q_dot`, and reference position, velocity, and acceleration signals.
 - `models/resilient2.slx` — expanded Simulink implementation associated with the resilient leader–follower study and its signal-reconstruction alternatives.
 
+![Master–slave tracking simulation](assets/gifs/master-slave-motion.gif)
+
+Manipulator motion from the tracking simulation (`res3.avi`).
+
 ## 2. Leader–follower control under DoS attacks
 
 The second study considers a leader manipulator that sends reference motion to a follower over a communication network. A DoS attack interrupts or degrades the communication channel; without mitigation, the follower cannot reliably track the leader reference.
@@ -35,19 +37,9 @@ The supplied study compares the following signal-recovery strategies:
 
 The report also examines a more demanding case with a stronger attack and a more complex input. These are the study's simulation scenarios and qualitative observations; no new performance measurements are claimed here.
 
-### Simulation previews
-
-**Master–slave tracking — `res3.avi` source**
-
-![Master–slave tracking simulation](assets/gifs/master-slave-motion.gif)
-
-This animated preview is extracted from the supplied master–slave simulation video and accompanies the adaptive / tracking model description.
-
-**Communication attack — `with_attack.avi` source**
-
 ![Leader–follower simulation under communication attack](assets/gifs/attack-scenario.gif)
 
-This animated preview is extracted from the supplied attack-scenario video and accompanies the DoS-resilience discussion.
+Motion recorded during the communication-interruption scenario (`with_attack.avi`).
 
 ## 3. Nonlinear MPC example for a two-link manipulator
 
@@ -83,8 +75,13 @@ adaptive-resilient-robot-control/
 ## 5. Running the project
 
 1. Open the relevant `.slx` model in MATLAB/Simulink.
-2. For the nonlinear MPC example, add the `matlab/` directory to the MATLAB path.
-3. Run `MPC_manipulator.m` to configure and simulate the nonlinear MPC example.
-4. The adaptive and resilient Simulink models may require workspace variables, MATLAB toolboxes, or custom blocks configured in the original development environment.
+2. For the nonlinear MPC example, start MATLAB in this project directory and run the following commands with Simulink and Model Predictive Control Toolbox available.
+
+   ```matlab
+   addpath('matlab', 'models')
+   MPC_manipulator
+   ```
+
+3. The adaptive and resilient Simulink models may require workspace variables, MATLAB toolboxes, or custom blocks configured in the original development environment.
 
 The models and scripts are provided as source artifacts. They have not been independently re-simulated in this repository update; check MATLAB release and toolbox compatibility in your environment.

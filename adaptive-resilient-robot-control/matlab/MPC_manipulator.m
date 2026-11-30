@@ -11,3 +11,5 @@ mdl = "manipulatorNLMPC";
 open_system(mdl)
 sim(mdl);
 open_system(mdl + "/Manipulator/states")
+
+ 
