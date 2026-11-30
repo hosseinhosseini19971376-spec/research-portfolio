@@ -1,4 +1,4 @@
-# Resilient Consensus in a Six-Agent Network
+# Resilient Consensus Control in Multi-Agent Networks Under Communication Attacks
 
 Six agents start in different states and use information from their neighbors to approach a common trajectory. In the MATLAB/Simulink experiments, communication loss sends the baseline trajectories sharply apart. With the resilient observer, the agents regroup after the interruption and the two plotted errors decay toward zero.
 
