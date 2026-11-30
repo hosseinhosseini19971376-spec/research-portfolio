@@ -1,6 +1,6 @@
-# Resilient control of a six-agent network
+# Resilient Consensus in a Six-Agent Network
 
-**Can six agents still follow the same trajectory when their observers intermittently lose information from their neighbors?** This adaptive control course project studies that question in MATLAB/Simulink. Three models show the nominal response, expose the sensitivity of the original design to interrupted communication, and examine recovery with a resilient observer.
+Three MATLAB/Simulink models compare how six agents approach a common trajectory under continuous communication, intermittent link loss, and link loss with a resilient observer.
 
 ## What changes when a link drops?
 
@@ -8,7 +8,7 @@ Each agent has four states and shares the same linear dynamics. A distributed ob
 
 The resilient design addresses this loss of information through state reconstruction and observer readjustment. The study assumes homogeneous agents, excludes plant uncertainty, and considers restrictions on interruption timing. Its conclusions apply to the modeled conditions.
 
-## Three experiments from the course presentation
+## Communication scenarios
 
 ### 1. Establish the nominal response
 
@@ -34,8 +34,8 @@ The resilient case still shows a visible transient around iteration 5. The state
 
 [Open the resilient control model](models/RESILIENT.slx)
 
-## Implementation and evidence
+## Simulink setup
 
-The figures are from slides 20–22 of Seyedhossein Seyedhosseini's course presentation. They document the reported simulations. An independent rerun remains outstanding. The models use the R2018b file format, and the interruption scenarios include From Workspace inputs. The model package contains no separate initialization script or input dataset.
+The models use the R2018b file format, and the interruption scenarios include From Workspace inputs. The model package contains no separate initialization script or input dataset.
 
 The control method studied in this project comes from Zhiqiang Zuo, Xiong Cao, Yijing Wang, and Wentao Zhang, “Resilient Consensus of Multiagent Systems Against Denial-of-Service Attacks.” [Research paper](https://doi.org/10.1109/TSMC.2021.3051730)

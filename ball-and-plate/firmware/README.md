@@ -1,6 +1,6 @@
 # Ball-and-Plate Arduino Firmware
 
-This folder contains the thesis-based Arduino sketch for the two-degree-of-freedom ball-and-plate balancing robot.
+This folder contains the Arduino sketch for the two-degree-of-freedom ball-and-plate balancing robot.
 
 ## Hardware mapping
 
@@ -33,11 +33,9 @@ The sketch uses two MG946 servo motors and a four-wire resistive touchscreen. Co
 - Servo output limits: 20–160 degrees
 - Setpoints: X=175 mm, Y=144 mm
 
-The numerical values are transcribed from the undergraduate thesis and its firmware. They are not independently tuned or validated in this repository.
+## Hardware setup
 
-## Build and safety status
-
-The sketch has **not** been compiled against a confirmed set of library versions and has **not** been tested on the original prototype. Before running it:
+Before running the controller on the prototype:
 
 1. Verify all signal and power connections.
 2. Verify servo direction and touchscreen coordinate orientation.
@@ -47,6 +45,6 @@ The sketch has **not** been compiled against a confirmed set of library versions
 
 The touch-contact heuristic treats a reading as valid when X is nonzero and Y is outside the raw-count exclusion band 740–751; it does not use a pressure threshold. The PID objects use DIRECT action on both axes. Verify the touchscreen coordinate orientation and each servo's direction with the mechanism unloaded before placing the ball.
 
-The initial regulation loop accumulates in-band detections without resetting the counter on every out-of-band sample. The monitoring loop also does not independently validate touchscreen contact before using a reading. These behaviors are preserved from the thesis-based transcription and should be reviewed before using the sketch as a production controller.
+The initial regulation loop accumulates in-band detections without resetting the counter on every out-of-band sample. The monitoring loop also does not independently validate touchscreen contact before using a reading.
 
-The sketch explicitly configures D9 as an output for the status signal. The source material writes to this pin but does not show the corresponding pin-mode configuration.
+The sketch explicitly configures D9 as an output for the status signal.

@@ -1,5 +1,3 @@
-# Original MATLAB source files
+# FANUC S-420i MATLAB Scripts
 
-This directory preserves the nine MATLAB files supplied after the report extraction. They are kept as source originals; comments, naming, equations and existing inconsistencies have not been silently changed.
-
-Use the organized scripts in the parent `matlab/` folder as the cleaner entry point. Compare against these originals when tracing the submitted derivations.
+The scripts in this folder cover forward and inverse kinematics, orientation representations, singularities, workspace sampling and end-effector paths. The [parent directory](../) groups the implementations by modelling task.

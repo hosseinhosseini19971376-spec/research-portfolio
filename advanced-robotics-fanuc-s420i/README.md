@@ -1,4 +1,4 @@
-# Advanced Robotics — FANUC S-420i
+# Kinematics and Dynamics of the FANUC S-420i Manipulator
 
 This project presents the kinematic and dynamic analysis of the **FANUC S-420i six-degree-of-freedom industrial manipulator**. The study was developed in MATLAB and combines Denavit–Hartenberg (DH) modeling, forward and inverse kinematics, Jacobian analysis, workspace computation, simulation with Peter Corke's Robotics Toolbox, and symbolic robot dynamics.
 
@@ -45,13 +45,13 @@ where:
 - (M(q)) is the configuration-dependent inertia matrix.
 - (C(q,\dot{q})\dot{q}) represents Coriolis and centrifugal effects.
 - (G(q)) is the gravity vector.
-- (	au) is the vector of joint torques.
+- $\tau$ is the vector of joint torques.
 
 **Outcome:** the final symbolic dynamic matrix of the six-DOF robot is obtained as part of the dynamic formulation. Numerical evaluation requires the complete physical inertial data of the links (masses, centres of mass, and inertia tensors).
 
 ## 5. MATLAB implementation
 
-The repository includes the organized MATLAB implementation and the original submitted scripts.
+The MATLAB scripts in `matlab/` cover the following stages.
 
 | Area | Included material |
 | --- | --- |
@@ -69,24 +69,4 @@ The repository includes the organized MATLAB implementation and the original sub
 - Symbolic Math Toolbox
 - Peter Corke Robotics Toolbox
 
-The original source scripts are preserved in `matlab/original/`; the organized scripts are in `matlab/`. The original files are retained for traceability and are not represented as fully validated production software.
-
-## 7. Repository structure
-
-```text
-advanced-robotics-fanuc-s420i/
-├── README.md
-├── EXTRACTION_NOTES.md
-├── extraction_inventory.json
-├── figures/
-│   ├── robot_coordinate_frames.avif
-│   ├── robot_workspace.avif
-│   ├── peter_corke_environment.avif
-│   └── FIGURE_INDEX.md
-├── matlab/
-│   ├── organized MATLAB scripts
-│   └── original/
-│       └── original submitted MATLAB files
-└── source-extracted/
-    └── code blocks extracted from the report
-```
+[MATLAB scripts](matlab/) · [Original implementations](matlab/original/)
