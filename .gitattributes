@@ -1,2 +1,0 @@
-*.m linguist-language=MATLAB
-03-deaerator-hil/firmware/Core/Src/main.c linguist-language=C linguist-detectable -linguist-generated -linguist-vendored
