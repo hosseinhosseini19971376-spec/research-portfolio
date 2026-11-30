@@ -1,4 +1,4 @@
-# Robot Manipulator Tracking: Gravity Compensation, Link Loss and Predictive Control
+# Adaptive Robot Manipulator Control Under Gravity Uncertainty and Communication Loss
 
 A robot arm can miss a target for different reasons. Its controller may underestimate the torque needed to counter gravity, or a follower may stop receiving its leader’s motion. The first two MATLAB/Simulink studies examine those problems separately. A third example uses nonlinear model predictive control (MPC) to choose the torques for a two-link arm.
 
