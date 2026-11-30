@@ -1,4 +1,4 @@
-# Two-Axis PID Control of a Ball-and-Plate Robot
+# Two-Axis Ball-and-Plate Position Control Using PID
 
 The goal is to hold a rolling ball at a chosen spot on a plate. A resistive touchscreen measures how far the ball has moved from the target in each direction. An Arduino Mega 2560 uses those two errors to command two servos, tilting the plate around its central pivot to steer the ball back.
 
