@@ -1,72 +1,33 @@
-# Kinematics and Dynamics of the FANUC S-420i Manipulator
+# FANUC S-420i Robot Arm: Workspace, Kinematics and Joint Dynamics
 
-This project presents the kinematic and dynamic analysis of the **FANUC S-420i six-degree-of-freedom industrial manipulator**. The study was developed in MATLAB and combines Denavit–Hartenberg (DH) modeling, forward and inverse kinematics, Jacobian analysis, workspace computation, simulation with Peter Corke's Robotics Toolbox, and symbolic robot dynamics.
+This MATLAB study links the six joint angles of an industrial robot to the position and orientation of its tool. Its main visual result is a map of reachable tool positions. A second part derives how joint motion and gravity contribute to the torque required at each joint.
 
-## 1. Coordinate frames and DH parameter extraction
+## From joint angles to tool position
 
-![FANUC S-420i coordinate frames used for DH parameter extraction](figures/robot_coordinate_frames.avif)
+![Local coordinate frames on the FANUC S-420i](figures/robot_coordinate_frames.avif)
 
-**Figure 1 — Joint and link coordinate frames.** The coordinate systems assigned along the six-axis manipulator define the local (x_i) and (z_i) directions used to construct the Denavit–Hartenberg description. These frames provide the geometric basis for the link transformation matrices and the robot's forward-kinematic model.
+Each joint has its own coordinate frame. Chaining the six Denavit–Hartenberg transformations gives the tool pose for a chosen set of joint angles. Inverse kinematics works back from a desired pose to joint angles. The Jacobian relates joint speeds to tool motion and identifies configurations where the tool loses a direction of instantaneous motion.
 
-## 2. Three-dimensional robot workspace
+## Reading the workspace
 
-![Three-dimensional reachable workspace of the FANUC S-420i](figures/robot_workspace.avif)
+![Sampled tool positions for the six-axis arm](figures/robot_workspace.avif)
 
-**Figure 2 — Computed robot workspace.** The point cloud represents end-effector positions obtained by sampling the robot's joint variables and evaluating the forward kinematics. The resulting three-dimensional envelope visualizes the reachable region of the manipulator and supports assessment of its positioning capability.
+Each point represents a tool position for one sampled joint configuration. Together they outline the arm’s reach. The plot shows position only: reaching a point with a specified tool orientation is a separate inverse-kinematics question.
 
-## 3. Robot model in Peter Corke Robotics Toolbox
+![Simulated arm and sample tool path](figures/peter_corke_environment.avif)
 
-![FANUC S-420i model and end-effector path in Peter Corke Robotics Toolbox](figures/peter_corke_environment.avif)
+The Robotics Toolbox view shows a particular path in relation to the arm and its joint axes.
 
-**Figure 3 — MATLAB simulation using Peter Corke Robotics Toolbox.** The six-revolute-joint robot model is visualized together with its coordinate axes and a sampled end-effector trajectory. This environment supports inspection of the manipulator configuration and simulation-based examination of its kinematic behavior.
+## Joint torques
 
-## 4. Kinematic and dynamic formulation
+The symbolic model separates inertia, velocity-dependent forces and gravity:
 
-The analytical and computational work covers:
+$$
+M(q)\ddot q + C(q,\dot q)\dot q + G(q) = \tau .
+$$
 
-- Denavit–Hartenberg parameterization and homogeneous transformation matrices.
-- Forward and inverse kinematics.
-- End-effector position and orientation representations.
-- Geometric and analytical Jacobians.
-- Singularity analysis and joint-space sampling.
-- Three-dimensional workspace computation and robot visualization.
-- Lagrangian and recursive Newton–Euler dynamic formulations.
+Here $q$ contains the six joint angles and $\tau$ contains the joint torques. Evaluating those torques numerically requires link masses, centers of mass and inertia tensors. The dynamics examples include Lagrangian and recursive Newton–Euler formulations. The latter uses a point-mass approximation.
 
-### Final dynamic result
+**Software** · MATLAB, Symbolic Math Toolbox and Peter Corke’s Robotics Toolbox.
 
-The project derives the robot's dynamic model and obtains the **symbolic inertia (dynamic) matrix** (M(q)), together with the velocity-dependent and gravity terms. The model is expressed in the standard manipulator form:
-
-\[
-M(q)\ddot{q}+C(q,\dot{q})\dot{q}+G(q)=\tau
-\]
-
-where:
-
-- (M(q)) is the configuration-dependent inertia matrix.
-- (C(q,\dot{q})\dot{q}) represents Coriolis and centrifugal effects.
-- (G(q)) is the gravity vector.
-- $\tau$ is the vector of joint torques.
-
-**Outcome:** the final symbolic dynamic matrix of the six-DOF robot is obtained as part of the dynamic formulation. Numerical evaluation requires the complete physical inertial data of the links (masses, centres of mass, and inertia tensors).
-
-## 5. MATLAB implementation
-
-The MATLAB scripts in `matlab/` cover the following stages.
-
-| Area | Included material |
-| --- | --- |
-| Robot geometry | DH parameters and homogeneous transformation function |
-| Kinematics | Forward and inverse kinematics |
-| Jacobians | Geometric and differential Jacobian formulations |
-| Workspace | Joint-space sampling and 3D workspace plotting |
-| Singularities | Jacobian-based singularity analysis |
-| Dynamics | Lagrangian and recursive Newton–Euler formulations |
-| Simulation | Peter Corke Robotics Toolbox model and visualization |
-
-## 6. Software and dependencies
-
-- MATLAB
-- Symbolic Math Toolbox
-- Peter Corke Robotics Toolbox
-
-[MATLAB scripts](matlab/) · [Original implementations](matlab/original/)
+[MATLAB implementations](matlab/) · [Model parameters and assumptions](EXTRACTION_NOTES.md)

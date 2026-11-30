@@ -1,6 +1,6 @@
 # Two-Axis PID Control of a Ball-and-Plate Robot
 
-An Arduino Mega 2560 balances a ball by tilting a plate about two axes. A four-wire resistive touchscreen measures the ball’s position. Two MG946 servos move the plate through linkages around a central spherical joint.
+The goal is to hold a rolling ball at a chosen spot on a plate. A resistive touchscreen measures how far the ball has moved from the target in each direction. An Arduino Mega 2560 uses those two errors to command two servos, tilting the plate around its central pivot to steer the ball back.
 
 ![Ball-and-plate prototype](assets/prototype.jpg)
 
@@ -12,7 +12,7 @@ Tilting the plate accelerates the ball along its surface. Linearizing the Euler�
 
 ## Feedback controller
 
-The Arduino scales the touchscreen readings into millimetres. Every 50 ms, each PID loop compares its measured coordinate with its setpoint and adjusts the corresponding servo angle. Both servos use a neutral command of 95° and a command range of 20° to 160°.
+The Arduino scales the touchscreen readings into millimetres. Every 50 ms, each proportional–integral–derivative (PID) loop compares its measured coordinate with its setpoint and adjusts the corresponding servo angle. Both servos use a neutral command of 95° and a command range of 20° to 160°.
 
 | Axis | Setpoint | Proportional gain | Integral gain | Derivative gain | Servo pin |
 | --- | ---: | ---: | ---: | ---: | --- |

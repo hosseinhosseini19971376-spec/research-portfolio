@@ -1,81 +1,30 @@
-# Adaptive Manipulator Control and Resilient Leader–Follower Tracking
+# Robot Manipulator Tracking: Gravity Compensation, Link Loss and Predictive Control
 
-The MATLAB/Simulink models address three control problems: compensating for uncertain gravity loads, tracking a leader during communication outages, and enforcing a passivity constraint in nonlinear model predictive control.
+A robot arm can miss a target for different reasons. Its controller may underestimate the torque needed to counter gravity, or a follower may stop receiving its leader’s motion. The first two MATLAB/Simulink studies examine those problems separately. A third example uses nonlinear model predictive control (MPC) to choose the torques for a two-link arm.
 
-## 1. Adaptive gravity-compensated control
+## Compensating for gravity
 
-The adaptive-control study addresses uncertain gravity parameters in nonlinear robot-manipulator dynamics. The controller updates the gravity-related parameter estimate online using output error and combines the estimate with PD feedback. An output-feedback variant estimates the motion needed for tracking when joint velocity is unavailable.
+The controller estimates uncertain gravity parameters while the arm moves. Proportional–derivative feedback corrects position and velocity errors. One test holds a 20° target. Another asks both joints to track a changing reference. An output-feedback variant addresses the case where joint velocity is unavailable.
 
-The manipulator model includes inertia, Coriolis/centrifugal, gravity, and friction terms. The stability discussion uses Lyapunov functions. Simulation cases cover regulation to a 20-degree target, output-feedback regulation, and tracking of the reference trajectory:
+![Manipulator motion during the tracking simulation](assets/gifs/master-slave-motion.gif)
 
-\[
-q_{r1}(t)=q_{r2}(t)=-2\cos(0.2t)+4.
-\]
+[Open the tracking model](models/masterslave.slx)
 
-The tracking case uses a 6.5-degree link-motion bound for the joints.
+## Following a leader when updates stop
 
-### Simulink models
+During a simulated communication outage, the follower loses the leader’s current reference. Holding the last sample keeps a command available, but that sample ages as the leader moves. Low-pass filtering smooths the reconstructed reference and adds delay. First- and second-order predictors use recent samples to extrapolate the reference until updates resume.
 
-- `models/masterslave.slx` — adaptive manipulator / master–slave model. The model contains adaptive parameter and auxiliary-state signals such as `theta_hatdot`, `zdot`, `q`, `q_dot`, and reference position, velocity, and acceleration signals.
-- `models/resilient2.slx` — expanded Simulink implementation associated with the resilient leader–follower study and its signal-reconstruction alternatives.
+![Leader–follower motion during a simulated communication outage](assets/gifs/attack-scenario.gif)
 
-![Master–slave tracking simulation](assets/gifs/master-slave-motion.gif)
+The animation shows the motion during the interruption scenario. The [resilient tracking model](models/resilient2.slx) contains the alternatives for reconstructing the missing reference.
 
-## 2. Leader–follower control under DoS attacks
+## Choosing torques with nonlinear MPC
 
-The second study considers a leader manipulator that sends reference motion to a follower over a communication network. A DoS attack interrupts or degrades the communication channel; without mitigation, the follower cannot reliably track the leader reference.
+The [two-link MPC model](models/manipulatorNLMPC.slx) uses the joint angles and velocities to predict motion. Every 0.1 s, the controller chooses two torque commands subject to a passivity-related constraint. The [MATLAB functions](matlab/) define the plant dynamics, the constraint and the controller settings.
 
-The simulations compare the following signal-recovery strategies:
+To run this example, start MATLAB in the project directory with Simulink and Model Predictive Control Toolbox available.
 
-1. Direct communication without a recovery mechanism.
-2. Zero-order hold (ZOH), which keeps the most recently received reference during a communication outage.
-3. Hold combined with a low-pass filter to smooth the reconstructed signal at the cost of additional delay.
-4. Hold with first-order prediction based on previously received samples.
-5. Hold with second-order prediction to better represent changing reference trajectories.
-
-A further scenario combines more severe communication loss with a more complex reference trajectory.
-
-![Leader–follower simulation under communication attack](assets/gifs/attack-scenario.gif)
-
-## 3. Nonlinear MPC example for a two-link manipulator
-
-The functions in `matlab/` implement a nonlinear MPC example for a two-link robot manipulator with a passivity-related inequality constraint.
-
-- `MPC_manipulator.m` — initializes a 4-state, 4-output, 2-input nonlinear MPC controller with a 0.1 s sample time, sets output and manipulated-variable-rate weights, configures the custom inequality constraint, and opens/runs the `manipulatorNLMPC` Simulink model.
-- `manipulatorStateFcn.m` — computes the two-link manipulator state derivative. The state is \([q_1,q_2,\dot q_1,\dot q_2]^T\); the function constructs the inertia matrix, Coriolis matrix, and gravity vector, then solves \(\ddot q=H^{-1}(\tau-C\dot q-G)\).
-- `getPassivityInput.m` — computes the passivity-related input using the applied torque, gravity compensation, and joint-position error relative to the desired state \([1,1,0,0]^T\).
-- `manipulatorIneqConFcn.m` — forms the custom inequality constraint from joint velocities, the passivity input, and the passivity gain \(\rho=0.1\).
-
-- `models/manipulatorNLMPC.slx` — Simulink plant / controller model referenced by the MPC driver.
-
-## 4. Repository layout
-
-```text
-adaptive-resilient-robot-control/
-├── README.md
-├── assets/
-│   ├── masterslave-thumbnail.png
-│   ├── resilient2-thumbnail.png
-│   └── gifs/
-├── matlab/
-│   ├── MPC_manipulator.m
-│   ├── getPassivityInput.m
-│   ├── manipulatorIneqConFcn.m
-│   └── manipulatorStateFcn.m
-└── models/
-    ├── masterslave.slx
-    ├── resilient2.slx
-    └── manipulatorNLMPC.slx
+```matlab
+addpath('matlab', 'models')
+MPC_manipulator
 ```
-
-## 5. Running the project
-
-1. Open the relevant `.slx` model in MATLAB/Simulink.
-2. For the nonlinear MPC example, start MATLAB in this project directory and run the following commands with Simulink and Model Predictive Control Toolbox available.
-
-   ```matlab
-   addpath('matlab', 'models')
-   MPC_manipulator
-   ```
-
-3. The adaptive and resilient Simulink models may require workspace variables, MATLAB toolboxes, or custom blocks configured in the original development environment.

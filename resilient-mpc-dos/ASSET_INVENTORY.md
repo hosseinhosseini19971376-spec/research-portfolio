@@ -1,6 +1,6 @@
-# Original simulation asset inventory
+# Simulation Models and Result Plots
 
-The original uploaded archive is committed at source/original-simulation-bundle.zip. It contains the following project assets.
+Use this index to locate each case inside the [simulation bundle](source/original-simulation-bundle.zip). Each system has its own initialization script, so preserve the project folders when unpacking the archive.
 
 ## Simulink models — 11
 
@@ -31,10 +31,7 @@ The original uploaded archive is committed at source/original-simulation-bundle.
 - Microgrid: Figure.pdf
 - Manipulators: x.pdf, xo.pdf
 
-## Report
-- The eight-page report text extraction is available at report/report-extracted.txt.
-
-## Inspection findings
+## Workspace inputs
 
 - Simulink model metadata identifies MATLAB/Simulink R2018b as the saved version.
 - Ten models contain From Workspace references to simulink_input and/or tuvar; the archive contains no separate .mat input dataset.

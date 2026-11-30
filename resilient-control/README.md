@@ -1,12 +1,12 @@
 # Resilient Consensus in a Six-Agent Network
 
-Three MATLAB/Simulink models compare how six agents approach a common trajectory under continuous communication, intermittent link loss, and link loss with a resilient observer.
+Six agents start in different states and use information from their neighbors to approach a common trajectory. In the MATLAB/Simulink experiments, communication loss sends the baseline trajectories sharply apart. With the resilient observer, the agents regroup after the interruption and the two plotted errors decay toward zero.
 
 ## What changes when a link drops?
 
 Each agent has four states and shares the same linear dynamics. A distributed observer estimates states using the information available through a directed communication graph. Under nominal conditions, the graph contains a spanning tree. In the interruption scenarios, a switching signal changes selected entries of the graph Laplacian, so an observer can temporarily lose a neighbor's contribution even though the agent's physical dynamics continue to evolve.
 
-The resilient design addresses this loss of information through state reconstruction and observer readjustment. The study assumes homogeneous agents, excludes plant uncertainty, and considers restrictions on interruption timing. Its conclusions apply to the modeled conditions.
+The resilient design addresses this loss of information through state reconstruction and observer readjustment. The study assumes homogeneous agents, excludes plant uncertainty, and considers restrictions on interruption timing.
 
 ## Communication scenarios
 
@@ -28,7 +28,7 @@ The red intervals in the bottom panel mark the simulated interruptions. Around i
 
 ### 3. Compare recovery with the resilient design
 
-The resilient case still shows a visible transient around iteration 5. The state traces then regroup, and the two plotted error signals decay toward zero over the remaining iterations. The important feature is the recovery after the disturbance. The two interruption figures use different vertical scales, so line heights alone cannot quantify the improvement.
+The resilient case still shows a visible transient around iteration 5. The state traces then regroup, and the two plotted error signals decay toward zero over the remaining iterations. The two interruption figures use different vertical scales, so line heights alone cannot quantify the improvement.
 
 ![State trajectories regroup and error signals decay following the interruption sequence](figures/resilient.png)
 

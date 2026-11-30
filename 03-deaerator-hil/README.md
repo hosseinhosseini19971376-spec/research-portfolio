@@ -1,8 +1,8 @@
 # Deaerator Digital Twin and STM32 Hardware-in-the-Loop Control
 
-**Languages:** Python and Embedded C
+A deaerator uses steam to remove dissolved gases from boiler feedwater. When feedwater demand changes, the control system must maintain both the vessel’s water level and its pressure. This test bench lets an operator change the demand and watch both control loops respond on the dashboard.
 
-A Python process model simulates the level and pressure of a power-plant feedwater deaerator. In hardware-in-the-loop mode, the host sends setpoints and measurements to an STM32F103C8Tx. The embedded controller returns valve commands over UART. The same plant model can run as a standalone desktop simulation.
+The vessel runs as a Python simulation. In hardware-in-the-loop mode, a physical STM32 controller running Embedded C receives simulated measurements and sends valve commands back to the vessel model. A standalone mode runs the experiment entirely on the desktop.
 
 ![SCADA dashboard with pressure, level and valve trends](figures/scada-dashboard.png)
 

@@ -1,12 +1,16 @@
 # Resilient Model Predictive Control Under Communication Loss
 
-This MATLAB/Simulink project compares linear-quadratic regulation (LQR), state-space MPC and Laguerre MPC when a feedback channel intermittently loses measurements. During simulated denial-of-service intervals, an observer predicts the missing output so the controller can continue updating its command.
+When a sensor update is lost, a controller still has to choose its next command. These MATLAB/Simulink simulations use an observer to estimate the missing output during communication outages. The UPS case compares three ways to compute the command: linear-quadratic regulation (LQR), state-space model predictive control (MPC) and MPC using Laguerre functions. The other two cases examine voltage coordination and robot tracking.
 
 | System | Control problem | Quantities of interest |
 | --- | --- | --- |
-| Single and interconnected UPS units | Regulate the plant during measurement loss | State trajectories, error norms and control effort |
+| Single and interconnected uninterruptible power supply (UPS) units | Regulate the plant during measurement loss | State trajectories, error norms and control effort |
 | Linear microgrid | Stabilize voltage and coordinate distributed units | Voltage regulation and consensus |
 | Six DC-motor-driven single-link manipulators | Track a leader over a network with a 0.01 s transmission period | Leader–follower tracking error |
+
+## Exploring the results
+
+The simulation bundle includes five plots in PDF format. Start with `ups1.pdf` and `ups2.pdf` for the power-supply case, `Figure.pdf` for the microgrid, or `x.pdf` and `xo.pdf` for the manipulators.
 
 ## Running the simulations
 

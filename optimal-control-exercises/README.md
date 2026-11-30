@@ -1,8 +1,10 @@
-# Optimal Control for Bilateral Teleoperation with Communication Delay
+# Optimal Control in MATLAB: Delayed Teleoperation, Tracking and Input Limits
 
 **Seyedhossein Seyedhosseini and Homa Golestaninejad**
 
-These MATLAB implementations explore how a coupled master–slave system can track a reference across a delayed communication link. The control formulations balance terminal accuracy, tracking error and control effort. The bounded-input case adds an actuator constraint.
+The teleoperation example models two robots coupled through a delayed communication link. It uses finite-horizon dynamic programming to choose a sequence of commands while accounting for tracking error and control effort.
+
+The companion examples isolate three related design questions. How much effort should a regulator spend correcting a state error? How should the command change when the target moves? What happens when the actuator reaches its input limit?
 
 ## MATLAB implementations
 
@@ -16,6 +18,6 @@ These MATLAB implementations explore how a coupled master–slave system can tra
 
 ## Simulink function
 
-- [euler_constrained_fcn.m](simulink/euler_constrained_fcn.m) — MATLAB Function block source for the state, costate, and accumulated input-energy derivatives.
+[euler_constrained_fcn.m](simulink/euler_constrained_fcn.m) — MATLAB Function block source for the state, costate, and accumulated input-energy derivatives.
 
-Run the scripts individually in MATLAB. The Simulink function computes derivatives for integration inside a MATLAB Function block. Review the time indexing and terminal conditions when changing the horizon.
+Run each example separately in MATLAB. To use the state–costate function in Simulink, place it in a MATLAB Function block and connect its derivatives to integrators.
