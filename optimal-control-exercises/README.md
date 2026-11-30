@@ -1,4 +1,4 @@
-# Optimal Control in MATLAB: Delayed Teleoperation, Tracking and Input Limits
+# Optimal Control Design: Dynamic Programming, LQR, and Constrained Tracking
 
 **Seyedhossein Seyedhosseini and Homa Golestaninejad**
 
