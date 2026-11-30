@@ -1,4 +1,4 @@
-# FANUC S-420i Robot Arm: Workspace, Kinematics and Joint Dynamics
+# FANUC S-420i Robot Modeling: Workspace, Kinematics, and Joint Dynamics
 
 This MATLAB study links the six joint angles of an industrial robot to the position and orientation of its tool. Its main visual result is a map of reachable tool positions. A second part derives how joint motion and gravity contribute to the torque required at each joint.
 
