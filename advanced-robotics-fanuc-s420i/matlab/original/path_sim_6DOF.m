@@ -13,11 +13,11 @@ Th_6 = 0;
 L(1) = Link([0, 1, 0, -pi/2]);      % DH parameters
 L(1).qlim = [0 2*pi];             % joint limits
 
-L(2) = Link([0, 0, 0.95, 0]);  % DH parameters                 % for prismatic joint
+L(2) = Link([0, 0, 0.95, 0]);  % DH parameters for a revolute joint
 L(2).qlim = [0 142*(pi/180)];              % joint limits
 L(2).offset = -pi/2;
 
-L(3) = Link([0, 0, .24, pi/2]);      % DH parameters                % for prismatic joint
+L(3) = Link([0, 0, .24, pi/2]);      % DH parameters for a revolute joint
 L(3).qlim = [0 135*(pi/180)];              % joint limits
 
 
