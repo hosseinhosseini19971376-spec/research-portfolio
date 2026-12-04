@@ -1086,7 +1086,7 @@ def simulate_system(gains):
         d1 = m_st_in * hst_in_tune + m_w_in * hw_in_tune - m_w_out * h_w_out_curr
         d2 = m_st_in + m_w_in - m_w_out
 
-        term_denom = (b2 - b1 + (b3*a1)/a3 - (b3*a2)/a1)
+        term_denom = (b2 - b1 + (b3*a1)/a3 - (b3*a2)/a3)
         if term_denom != 0 and a3 != 0:
             dm_w_dt = (-b1*d2 - (b3*d1)/a3 + (b3*a1*d2)/a3) / term_denom
             dm_s_dt = d2 - dm_w_dt
