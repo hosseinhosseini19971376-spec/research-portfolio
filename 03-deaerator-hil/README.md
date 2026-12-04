@@ -36,7 +36,19 @@ An optional differential-evolution routine searches for PI gain values using an 
 - **Serial HIL connection:** host-to-controller communication over USB-to-UART.
 - **STM32 configuration:** the CubeMX project defines the target clock and USART1 interface on PA9/PA10.
 
-The HIL application uses 115200 baud. The current desktop configuration defaults to `COM4`; select the serial port that corresponds to the connected controller on the host computer.
+The desktop HIL configuration uses 115200 baud and defaults to `COM4`; select the serial port that corresponds to the connected controller on the host computer.
+
+## HIL communication protocol
+
+The desktop application sends one newline-terminated command frame per update:
+
+```text
+B,lcv_mode,level_setpoint,level_measurement,pcv_mode,pressure_setpoint,pressure_measurement,lcv_manual_percent,pcv_manual_percent
+```
+
+The STM32 receives the stream as individual UART bytes, assembles a complete line, and parses the frame only after the newline delimiter. The controller returns one valve percentage at a time using the `L:<percent>` and `P:<percent>` response labels. Manual-mode percentages are included in the command frame so the desktop sliders and controller use the same requested values.
+
+The CubeMX timer configuration uses a 72 MHz TIM2 clock, prescaler 71, and period 19999, corresponding to a 20 ms (50 Hz) control interrupt. The PI controller integration interval is configured to 0.02 s to match that timer period.
 
 ## Run the desktop simulator
 
@@ -71,4 +83,6 @@ The host sends operating modes, setpoints, and simulated measurements. The contr
 
 ## Limitations and validation status
 
-The process is simulated on the host; the HIL connection tests the interaction between that simulation and a physical controller. The repository does not establish a connection to a live industrial deaerator or prove plant-level deployment. Hardware operation depends on the correct firmware build, serial wiring, port selection, and matching communication settings. Numerical controller-performance claims should be based on reproducible simulation logs or physical measurements, not inferred from the GUI screenshots alone.
+The process is simulated on the host; the HIL connection tests the interaction between that simulation and a physical controller. The repository does not establish a connection to a live industrial deaerator or prove plant-level deployment. The SCADA trip indicators are visual annunciators only: they do not implement a safety-rated interlock, stop the simulation, or command a verified safe valve state. Do not connect this prototype to operating plant equipment or treat it as a protective control system.
+
+The host simulator and STM32 firmware have been statically reviewed and corrected for the documented pressure-unit conversion, mass-balance derivative, controller output scaling, UART frame handling, manual command transfer, and timer sample interval. The repository revision has not been built with the target STM32 toolchain, run through a Python environment, or tested on physical hardware as part of this review. Numerical controller-performance claims should therefore be based on reproducible simulation logs and hardware measurements, not inferred from the GUI screenshots or source-code inspection alone.
