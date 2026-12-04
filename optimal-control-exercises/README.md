@@ -18,11 +18,11 @@ The scripts define example physical and control parameters, including master/sla
 |---|---|---|
 | [01_teleoperation_dynamic_programming.m](matlab/01_teleoperation_dynamic_programming.m) | Finite-horizon dynamic programming | Backward feedback recursion for the delayed master–slave model |
 | [02_hjb_riccati_lqr.m](matlab/02_hjb_riccati_lqr.m) | Riccati-based LQR | Time-varying quadratic regulation |
-| [03_hamiltonian_lqr.m](matlab/03_hamiltonian_lqr.m) | Hamiltonian LQR | Unconstrained optimal regulation |
-| [04_hamiltonian_lqt_tracking.m](matlab/04_hamiltonian_lqt_tracking.m) | Linear-quadratic tracking | Tracking a time-varying sinusoidal reference |
-| [05_pontryagin_lqr_input_constraints.m](matlab/05_pontryagin_lqr_input_constraints.m) | Pontryagin formulation | Optimal control with bounded input values |
+| [03_hamiltonian_lqr.m](matlab/03_hamiltonian_lqr.m) | Continuous-time Riccati LQR | Unconstrained optimal regulation |
+| [04_hamiltonian_lqt_tracking.m](matlab/04_hamiltonian_lqt_tracking.m) | Riccati-based LQT | Tracking a time-varying sinusoidal reference |
+| [05_pontryagin_lqr_input_constraints.m](matlab/05_pontryagin_lqr_input_constraints.m) | Box-saturated Riccati feedback | Approximate constrained control with bounded inputs |
 
-The scripts generate state, input, gain, or cost plots when executed. The results depend on the selected time horizon, parameter values, initial conditions, and weighting matrices.
+The first script discretizes the delayed continuous-time plant with an exact zero-order hold before applying the finite-horizon dynamic-programming recursion. The Riccati-based scripts integrate the continuous-time Riccati equation backward from the terminal penalty. The constrained-input example clips the unconstrained Riccati feedback to the actuator bounds; it is a saturated-LQR approximation, not an exact solution of the full constrained optimal-control boundary-value problem. The results depend on the selected time horizon, parameter values, initial conditions, and weighting matrices.
 
 ## State–costate model
 
