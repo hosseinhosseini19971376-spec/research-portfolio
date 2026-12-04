@@ -46,7 +46,7 @@ The desktop application sends one newline-terminated command frame per update:
 B,lcv_mode,level_setpoint,level_measurement,pcv_mode,pressure_setpoint,pressure_measurement,lcv_manual_percent,pcv_manual_percent
 ```
 
-The STM32 receives the stream as individual UART bytes, assembles a complete line, and parses the frame only after the newline delimiter. The controller returns one valve percentage at a time using the `L:<percent>` and `P:<percent>` response labels. Manual-mode percentages are included in the command frame so the desktop sliders and controller use the same requested values.
+The STM32 receives the stream as individual UART bytes, assembles a complete line, and parses the frame only after the newline delimiter. The controller returns one valve percentage at a time using the `L:<percent>` and `P:<percent>` response labels. Manual-mode percentages are included in the command frame so the desktop sliders and controller use the same requested values. Although PA0 is configured as an ADC input in the CubeMX file, the current firmware does not start ADC conversions; manual operation is therefore driven by the desktop sliders, not by a physical potentiometer.
 
 The CubeMX timer configuration uses a 72 MHz TIM2 clock, prescaler 71, and period 19999, corresponding to a 20 ms (50 Hz) control interrupt. The PI controller integration interval is configured to 0.02 s to match that timer period.
 
