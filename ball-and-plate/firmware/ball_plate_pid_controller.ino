@@ -229,6 +229,7 @@ void loop()
         TSPoint measuredPoint = touchScreen.getPoint();
 
         if (!isBallDetected(measuredPoint)) {
+            stableCount = 0;
             digitalWrite(STATUS_PIN, LOW);
             detachServos();
             continue;
@@ -243,6 +244,8 @@ void loop()
             lastNoTouchUpdateMs = millis();
             digitalWrite(STATUS_PIN, LOW);
             attachServos();
+        } else {
+            digitalWrite(STATUS_PIN, HIGH);
         }
     }
 }
