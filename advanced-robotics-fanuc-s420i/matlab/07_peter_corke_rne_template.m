@@ -1,16 +1,12 @@
-%% FANUC S-420i — Peter Corke recursive Newton-Euler call
-% The report contains only this call: tau = rne(q,q_d,q_dd);
-% It does not provide numeric masses, COM vectors or inertia tensors.
+%% FANUC S-420i — recursive Newton-Euler dynamics interface
+% Numerical torque evaluation requires physically consistent link masses,
+% center-of-mass vectors, and inertia tensors for all six links.
 %
-% Preconditions:
+% Required variables:
 %   Robot : SerialLink model from 02_peter_corke_robot_model.m
 %   q     : 1x6 joint positions [rad]
-%   qd    : 1x6 joint velocities
-%   qdd   : 1x6 joint accelerations
+%   qd    : 1x6 joint velocities [rad/s]
+%   qdd   : 1x6 joint accelerations [rad/s^2]
 %
-% Populate Robot.links(i).m, .r and .I with real physical parameters first.
-% Then, for Peter Corke Robotics Toolbox:
+% Populate Robot.links(i).m, .r, and .I before evaluating:
 % tau = Robot.rne(q, qd, qdd);
-%
-% Verbatim source call:
-% tau = rne(q,q_d,q_dd);
