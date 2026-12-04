@@ -1,7 +1,6 @@
 %% FANUC S-420i — Peter Corke Robotics Toolbox model
-% Follows the Link([theta d a alpha]) definitions and limits in the report.
-% The source comments call links 2 and 3 prismatic, but the shown
-% constructors do not explicitly request prismatic joints. See notes.
+% The model currently represents all six axes as revolute joints.
+% Confirm joint types and physical limits before using it for predictions.
 
 clear; clc;
 
@@ -28,7 +27,7 @@ L(6).qlim = [0, 720*(pi/180)];
 L(6).offset = 0;
 
 Robot = SerialLink(L, 'name', 'FANUC S-420i');
-q_home = -pi/4 * ones(1,6);
+q_home = zeros(1,6);
 T_home = Robot.fkine(q_home);
 
 disp('Robot model:');
