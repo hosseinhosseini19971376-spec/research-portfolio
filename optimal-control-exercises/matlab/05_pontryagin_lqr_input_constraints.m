@@ -1,7 +1,6 @@
-%% Pontryagin LQR with bounded control inputs
-% Extracted from source paragraph range: 761-891.
-% Only syntax normalization: MATLAB does not accept else(condition); these two
-% branches are written as plain else after the preceding if/elseif tests.
+%% Pontryagin-based LQR with bounded control inputs
+% Uses costate-based switching logic to keep both control inputs within
+% their prescribed limits.
 
 clc;
 clear;
@@ -82,7 +81,7 @@ if( z(: , i)>=.1)
 u(1,i)=-0.1;
 elseif( z(: , i)<=-.1)
 u(1,i)=0.1;
-else  % normalized from source's invalid else(condition) syntax
+else
 u(1,i)=-z(: , i);
 end
 %u2
