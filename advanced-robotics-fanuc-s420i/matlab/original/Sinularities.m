@@ -1,3 +1,7 @@
+% SUPPLEMENTARY SYMBOLIC SINGULARITY ANALYSIS.
+% Solving det(J)=0 for all six joint variables can be computationally
+% expensive. Use ../03_singularity_scan.m for sampled numerical screening.
+
 % syms teta alpha  a  d
 
 clc
