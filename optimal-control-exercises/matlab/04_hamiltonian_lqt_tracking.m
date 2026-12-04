@@ -1,8 +1,6 @@
-%% Hamiltonian LQT - reference tracking
-% Extracted from "تمرینهای کنترل بهینه".
-% Source paragraph range: 542-730.
-% Reference signal: [sin(t); cos(t); sin(t); cos(t)].
-% The alternative Q/R values at the end of the source are retained as comments.
+%% Hamiltonian linear-quadratic tracking for delayed teleoperation
+% Tracks the sinusoidal reference [sin(t); cos(t); sin(t); cos(t)] using
+% a time-varying quadratic feedback law.
 
 clc;
 clear;
@@ -151,6 +149,6 @@ legend('u1','u2')
 x=x-r;
 Jopt = x(: , end)'*H*x(: , end) + ...
 0.5*(sum(x(1,:).^2+ 2*x(2,:).^2 +3*x(3,:).^2+4*x(4,:).^2   +R*u.^2));
-% Alternative tracking weights reported in the source (apply before rerunning):
+% Optional alternative tracking weights for a separate tuning study:
 % Q = 200*[1 0 0 0;0 2 0 0;0 0 3 0;0 0 0 4];
 % R = [0.001 0;0 0.002];
