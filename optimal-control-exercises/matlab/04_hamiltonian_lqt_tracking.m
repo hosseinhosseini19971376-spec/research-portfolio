@@ -1,6 +1,6 @@
-%% Hamiltonian linear-quadratic tracking for delayed teleoperation
-% Tracks the sinusoidal reference [sin(t); cos(t); sin(t); cos(t)] using
-% a time-varying quadratic feedback law.
+%% Riccati-based linear-quadratic tracking for delayed teleoperation
+% Tracks [sin(t); cos(t); sin(t); cos(t)] using a time-varying quadratic
+% feedback matrix and affine tracking term. The historical filename is retained.
 
 clc;
 clear;
