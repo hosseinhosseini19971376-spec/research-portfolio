@@ -1,12 +1,12 @@
 clc;
 clear all
 % Joint space variables
-Th_1 = -pi/4;
-Th_2 = -pi/4;
-Th_3 = -pi/4;
-Th_4 = -pi/4;
-Th_5 = -pi/4;
-Th_6 = -pi/4;
+Th_1 = 0;
+Th_2 = 0;
+Th_3 = 0;
+Th_4 = 0;
+Th_5 = 0;
+Th_6 = 0;
 
 
 % Setting DH parameters for joints
@@ -37,7 +37,7 @@ L(6).offset = 0;
 
 % creating robot object from the links array
 Robot = SerialLink(L)
-Robot.name = 'RRRRRR'
+Robot.name = 'FANUC S-420i'
 
 
 % plotting the robot in specific position
@@ -74,8 +74,9 @@ qdd=[teta1_2dot teta2_2dot teta3_2dot teta4_2dot teta5_2dot teta6_2dot ];
  J2 = jacobe(Robot, q);
 % %  D=det(J1)
 
-%%%%%%%%%%%%%%singular
+%%%%%%%%%%%%%%sampled singularity screening
 i=1;
+det_tolerance = 1e-8;
 for T1=0:50:360
     for T2=0:50:142
         for T3=0:50:135
@@ -91,7 +92,7 @@ for T1=0:50:360
                         input=[t1 t2 t3 t4 t5 t6];
                         J_num=jacob0(Robot, input);
                         D=det(J_num);
-                        if(D==0)
+                        if(abs(D) < det_tolerance)
                             singular{i}=input;
                             i=i+1;
                         end
