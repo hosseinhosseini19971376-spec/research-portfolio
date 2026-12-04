@@ -6,7 +6,8 @@ The scripts in this directory are additional analyses. The maintained kinematics
 |---|---|---|
 | `Inverse.m` | Symbolic inverse-kinematics derivation | Includes a wrist-centre subproblem, but a numerical spot-check did not recover the test joint angles for the configured DH chain; do not use as a validated solver |
 | `Rot_rep.m` | XYZ, ZYZ, angle-axis, and quaternion orientation representations | Angle-axis and scalar-first quaternion expressions need branch-safe handling near zero and 180° rotations |
-| `Sinularities.m` | Symbolic Jacobian singularity equation | Solving a six-variable symbolic determinant equation can be computationally expensive; use the parent numerical scan for sampled screening |
+| `Singularities.m` | Correctly named entry point for symbolic singularity analysis | Calls the retained legacy implementation |
+| `Sinularities.m` | Legacy symbolic Jacobian singularity equation | Solving a six-variable symbolic determinant equation can be computationally expensive; use the parent numerical scan for sampled screening |
 | `end_position.m` | Symbolic end-effector position | Supplementary forward-kinematics expression |
 | `forward.m` | Legacy graphical robot demonstration | This is a separate SCARA-style demo that depends on external `ncgr_*` / `cgr_*` functions; it is not the FANUC S-420i model |
 | `mycode.m` | Earlier combined kinematics and dynamics analysis | Retained for reference; prefer the organized scripts in the parent directory |
