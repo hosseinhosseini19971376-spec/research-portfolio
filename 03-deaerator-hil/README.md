@@ -1,32 +1,74 @@
-# Deaerator Digital Twin and STM32 Hardware-in-the-Loop Control
+# Dynamic Modeling and Hardware-in-the-Loop Control of a Deaerator
 
-A deaerator uses steam to remove dissolved gases from boiler feedwater. When feedwater demand changes, the control system must maintain both the vessel’s water level and its pressure. This test bench lets an operator change the demand and watch both control loops respond on the dashboard.
+## Project overview
 
-The vessel runs as a Python simulation. In hardware-in-the-loop mode, a physical STM32 controller running Embedded C receives simulated measurements and sends valve commands back to the vessel model. A standalone mode runs the experiment entirely on the desktop.
+A deaerator uses steam to remove dissolved gases from boiler feedwater. Its operating condition depends on the interaction between feedwater flow, steam injection, vessel pressure, and liquid inventory. Changes in demand can disturb both water level and pressure, so the control system must regulate the two variables while respecting valve and actuator limits.
 
-![SCADA dashboard with pressure, level and valve trends](figures/scada-dashboard.png)
+This project combines a Python-based dynamic process simulator, a graphical operator interface, and an STM32 controller connected through a serial hardware-in-the-loop (HIL) link. The desktop simulator can also run without the physical controller.
 
-## Process model and control
+## Process model
 
-The model initializes the vessel from inlet-water and steam conditions using pyXSteam. During simulation, it tracks liquid and vapour inventories, converts liquid volume to level, and calculates the pressure response to changes in steam flow and feedwater demand. The level and pressure loops combine PI feedback with feedforward compensation, valve limits and anti-windup.
+The application initializes thermodynamic properties with the `pyXSteam` steam tables. The process model uses inlet-water and steam conditions, vessel geometry, and the initial liquid-volume fraction to calculate the nominal operating point. During a simulation, it updates liquid and vapour inventories, liquid level, and pressure in response to process-flow and demand changes.
 
-![Deaerator operating parameters](figures/parameter-setup.png)
+The default parameter set in the application is a simulation case, not a universal deaerator design specification.
 
-The operator can change setpoints, apply disturbances and switch either valve between manual and automatic operation. An optional differential-evolution search tunes the PI gains against tracking error, operating-limit violations and changes in control effort.
+| Parameter | Default value |
+|---|---:|
+| Inlet water flow | 24.04 kg/s |
+| Inlet steam flow | 0.1585 kg/s |
+| Inlet water temperature | 140 °C |
+| Inlet steam pressure | 35 bar |
+| Inlet steam temperature | 300 °C |
+| Vessel diameter | 2.44 m |
+| Vessel length | 4.0 m |
+| Initial water-volume fraction | 75% |
 
-![PI controller tuning dialog](figures/controller-tuning-prompt.png)
+## Control architecture
 
-## Run the desktop application
+The control structure contains separate level and pressure loops. PI feedback is combined with feedforward compensation, valve-command limits, and anti-windup behavior. The operator interface supports setpoint changes, process disturbances, and manual/automatic valve operation.
 
-From this project directory, install the Python dependencies and start the standalone simulation.
+An optional differential-evolution routine searches for PI gain values using an objective that accounts for tracking error, operating-limit violations, and changes in control effort. The optimizer is a tuning feature; its presence does not by itself establish that a globally optimal or experimentally validated controller has been obtained.
+
+## Software and hardware architecture
+
+- **Python process simulator and GUI:** process calculations, operator controls, plots, and standalone simulation.
+- **STM32 controller:** Embedded C control loop for receiving process data and returning valve commands.
+- **Serial HIL connection:** host-to-controller communication over USB-to-UART.
+- **STM32 configuration:** the CubeMX project defines the target clock and USART1 interface on PA9/PA10.
+
+The HIL application uses 115200 baud. The current desktop configuration defaults to `COM4`; select the serial port that corresponds to the connected controller on the host computer.
+
+## Run the desktop simulator
+
+From this project directory:
 
 ```bash
 python -m pip install -r requirements.txt
 python python/gui25.py
 ```
 
-For hardware-in-the-loop operation, connect the STM32 over USB-to-UART, select the matching serial port in [the HIL application](python/stm321.py), and run `python python/stm321.py`. The default connection uses `COM4` at 115200 baud. The host transmits the valve modes, setpoints and measured values. The controller replies with `L:` or `P:` followed by the corresponding valve command.
+## Run the HIL application
 
-## Embedded controller
+1. Build and flash the STM32 firmware using the supplied project and the matching STM32CubeF1 HAL/CMSIS dependencies.
+2. Connect the controller to the host using a USB-to-UART interface.
+3. Confirm the serial port and 115200 baud configuration.
+4. Start the HIL application:
 
-The [Embedded C control loop](firmware/Core/Src/main.c) handles incoming process data, updates the selected valve command and transmits the result. The [CubeMX configuration](firmware/manual_dearator.ioc) defines the 72 MHz STM32 target and USART1 on PA9/PA10. The [firmware project](firmware/controller_dearator2.rar) contains the Keil project and OLED driver. Rebuilding it requires the matching STM32CubeF1 HAL/CMSIS dependencies.
+```bash
+python python/stm321.py
+```
+
+The host sends operating modes, setpoints, and simulated measurements. The controller returns valve commands using the `L:` and `P:` response labels.
+
+## Repository map
+
+- `python/gui25.py` — standalone process simulator and GUI.
+- `python/stm321.py` — HIL-enabled GUI and serial communication.
+- `firmware/Core/Src/main.c` — STM32 control loop.
+- `firmware/manual_dearator.ioc` — STM32CubeMX configuration.
+- `firmware/controller_dearator2.rar` — embedded firmware project package.
+- `figures/` — dashboard, parameter setup, and controller-tuning interface.
+
+## Limitations and validation status
+
+The process is simulated on the host; the HIL connection tests the interaction between that simulation and a physical controller. The repository does not establish a connection to a live industrial deaerator or prove plant-level deployment. Hardware operation depends on the correct firmware build, serial wiring, port selection, and matching communication settings. Numerical controller-performance claims should be based on reproducible simulation logs or physical measurements, not inferred from the GUI screenshots alone.
