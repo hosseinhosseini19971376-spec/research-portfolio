@@ -1,41 +1,64 @@
-# Resilient Consensus Control in Multi-Agent Networks Under Communication Attacks
+# Resilient Consensus Control of Multi-Agent Systems Under DoS Communication Attacks
 
-Six agents start in different states and use information from their neighbors to approach a common trajectory. In the MATLAB/Simulink experiments, communication loss sends the baseline trajectories sharply apart. With the resilient observer, the agents regroup after the interruption and the two plotted errors decay toward zero.
+## Project overview
 
-## What changes when a link drops?
+A multi-agent system reaches consensus when its agents coordinate their states through a communication network. A denial-of-service (DoS) event can interrupt the exchange of measurements or observer information, preventing agents from using current neighbor data. This project studies distributed state estimation and resilient consensus control under communication interruptions.
 
-Each agent has four states and shares the same linear dynamics. A distributed observer estimates states using the information available through a directed communication graph. Under nominal conditions, the graph contains a spanning tree. In the interruption scenarios, a switching signal changes selected entries of the graph Laplacian, so an observer can temporarily lose a neighbor's contribution even though the agent's physical dynamics continue to evolve.
+The included MATLAB/Simulink study considers six agents with four-state linear dynamics. A directed communication graph describes which agents can exchange information. The observer uses the available network information to reconstruct agent states and support distributed control.
 
-The resilient design addresses this loss of information through state reconstruction and observer readjustment. The study assumes homogeneous agents, excludes plant uncertainty, and considers restrictions on interruption timing.
+## System and control structure
 
-## Communication scenarios
+The model contains:
 
-### 1. Establish the nominal response
+- homogeneous linear agent dynamics;
+- a directed communication topology represented through its graph Laplacian;
+- a distributed observer using neighbor information;
+- communication interruption scenarios represented by changes in selected graph connections; and
+- a resilient design intended to recover useful state estimates and consensus behavior after interruptions.
 
-The first two panels show the agents starting on different trajectories and then approaching a common response. This is the reference behavior against which the interruption scenarios are compared.
+The study assumes homogeneous agents, does not include plant-parameter uncertainty, and places restrictions on the timing and pattern of communication interruptions. These assumptions define the scope of the simulation and should be considered when interpreting its behavior.
 
-![Nominal state trajectories and error signals over five iterations](figures/baseline.png)
+## Simulation scenarios
 
-[Open the baseline model](models/withoutDOS.slx)
+### 1. Nominal communication
 
-### 2. Interrupt communication with the original design
+The nominal model shows the agents starting from different initial conditions and approaching a common response.
 
-The red intervals in the bottom panel mark the simulated interruptions. Around iteration 5, the state and error traces develop extreme excursions. Read the scientific-notation multipliers beside the vertical axes. At this scale, traces that look flat can still represent large deviations. The figure shows a numerical breakdown in this run and does not establish a physically meaningful peak magnitude.
+![Nominal state trajectories and error signals](figures/baseline.png)
 
-![Large numerical excursions around iteration five under interrupted communication](figures/interruption.png)
+[Open the nominal model](models/withoutDOS.slx)
+
+### 2. Communication interruption without resilient compensation
+
+The interruption scenario changes the communication topology during the simulation. The plotted baseline response contains very large numerical excursions around iteration 5. The axis multipliers are important: the plot indicates numerical divergence in this run and should not be interpreted as a physically meaningful peak value.
+
+![State and error trajectories under interrupted communication](figures/interruption.png)
 
 [Open the interruption model](models/withDOS.slx)
 
-### 3. Compare recovery with the resilient design
+### 3. Resilient observer and control
 
-The resilient case still shows a visible transient around iteration 5. The state traces then regroup, and the two plotted error signals decay toward zero over the remaining iterations. The two interruption figures use different vertical scales, so line heights alone cannot quantify the improvement.
+The resilient case shows a transient during the interruption sequence, followed by regrouping of the state trajectories and decay of the plotted error signals over the remaining simulation interval.
 
-![State trajectories regroup and error signals decay following the interruption sequence](figures/resilient.png)
+The baseline and resilient plots use different vertical scales. Their visual line heights alone are therefore not a quantitative measure of improvement.
 
-[Open the resilient control model](models/RESILIENT.slx)
+![State trajectories and error signals for the resilient case](figures/resilient.png)
 
-## Simulink setup
+[Open the resilient model](models/RESILIENT.slx)
 
-The models use the R2018b file format, and the interruption scenarios include From Workspace inputs. The model package contains no separate initialization script or input dataset.
+## Repository contents and execution
 
-The control method studied in this project comes from Zhiqiang Zuo, Xiong Cao, Yijing Wang, and Wentao Zhang, “Resilient Consensus of Multiagent Systems Against Denial-of-Service Attacks.” [Research paper](https://doi.org/10.1109/TSMC.2021.3051730)
+- `models/withoutDOS.slx` — nominal communication case.
+- `models/withDOS.slx` — communication interruption case.
+- `models/RESILIENT.slx` — resilient observer/control case.
+- `figures/` — state trajectories and error plots.
+
+The models use the MATLAB/Simulink R2018b file format. The repository does not include a separate initialization script or a dataset for all From Workspace inputs. Before running a model, inspect its workspace dependencies and define the required input signals in MATLAB.
+
+## Reference
+
+Zhiqiang Zuo, Xiong Cao, Yijing Wang, and Wentao Zhang, “Resilient Consensus of Multiagent Systems Against Denial-of-Service Attacks,” *IEEE Transactions on Systems, Man, and Cybernetics: Systems* (2021). [https://doi.org/10.1109/TSMC.2021.3051730](https://doi.org/10.1109/TSMC.2021.3051730)
+
+## Limitations and validation status
+
+The figures document the included simulation scenarios; they do not establish physical multi-agent deployment or universal stability under arbitrary DoS patterns. The assumptions on agent homogeneity, model uncertainty, communication topology, and interruption timing must be checked before applying the approach to another networked system. Reproduction requires a compatible MATLAB/Simulink release and any workspace inputs referenced by the models.
