@@ -1,5 +1,6 @@
-%% Hamiltonian LQR for delayed teleoperation with unconstrained inputs
-% Computes a finite-horizon quadratic regulator and simulates the resulting response.
+%% Continuous-time Riccati LQR for delayed teleoperation
+% Integrates the finite-horizon Riccati differential equation and simulates
+% the unconstrained optimal feedback response. The historical filename is retained.
 
 clc;
 clear;
