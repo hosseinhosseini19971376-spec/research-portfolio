@@ -91,6 +91,6 @@ Run the Robotics Toolbox model and Jacobian scan only after installing the requi
 - The current Robotics Toolbox model treats all six axes as revolute. Confirm the physical joint classification and limits before interpreting the model as an exact robot replica.
 - The determinant threshold in the singularity scan is a numerical screening value and depends on scaling and units.
 - The symbolic dynamics are not a fully identified physical model. Complete masses, centers of mass, and inertia tensors are required for defensible numerical torque predictions.
-- The supplementary scripts are documented individually. The inverse-kinematics elbow/shoulder angle expressions, ZYZ gamma extraction, workspace sampler, path-simulation starting pose, and legacy Coriolis constructions have received static corrections. The separate SCARA-style `forward.m` demo is retained but is not part of the FANUC S-420i model.
+- The supplementary scripts are documented individually. The ZYZ gamma extraction, fixed-XYZ roll/yaw extraction, workspace sampler, path-simulation starting pose, and legacy Coriolis constructions have received static corrections. The inverse-kinematics file remains an unvalidated symbolic draft: a numerical spot-check did not recover the test joint angles for the configured DH chain, so it must not be used for robot motion. The separate SCARA-style `forward.m` demo is retained but is not part of the FANUC S-420i model.
 
 See [model assumptions and parameter notes](MODEL_ASSUMPTIONS.md).
