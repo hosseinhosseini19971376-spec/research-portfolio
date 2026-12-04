@@ -1,5 +1,4 @@
-%% MATLAB Function block code - constrained Euler/Pontryagin state-costate model
-% Extracted from source paragraph range: 335-352.
+%% State-costate dynamics for constrained Euler/Pontryagin optimal control
 
 function [x1_dot,x2_dot,x3_dot,x4_dot,p1_dot,p2_dot,p3_dot,p4_dot,p5_dot,p6_dot,w1_dot,w2_dot] = fcn(x1,x2,x3,x4,p1,p2,p3,p4,p5,p6,u1,u2)
 x1_dot=x2;
