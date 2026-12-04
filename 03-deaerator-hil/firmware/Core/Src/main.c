@@ -286,7 +286,7 @@ if (current_time - last_task_time >= 50) {
         
         if (selected_valve == 0) { // LCV
             if (lcv_mode == MODE_MANUAL) {
-                // ... ????? ADC ...
+                // Return the manual percentage received from the desktop controller.
                 sprintf(uart_buf, "L:%.2f\n", (float)lcv_manual_pct);
             } else { 
                 sprintf(uart_buf, "L:%.2f\n", lcv_output_mv);
