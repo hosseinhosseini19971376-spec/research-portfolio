@@ -1,16 +1,10 @@
 /*
- * Design and Implementation of a Two-Degree-of-Freedom Ball-and-Plate Robot
- * Author: Seyedhossein Seyedhosseini
+ * Two-axis ball-and-plate position controller.
  *
- * Source: undergraduate thesis, Arduino implementation, pp. 48-54.
- *
- * Transcription notes:
- * - The control structure and numerical parameters follow the thesis.
- * - Pin 9 is explicitly configured as OUTPUT because the source writes HIGH
- *   to that pin as a status indicator but does not configure its mode.
- * - Unused variables and duplicate initialization statements were removed.
- * - The firmware has not been compiled against the original libraries or
- *   tested on the original physical prototype in this environment.
+ * The firmware reads a four-wire resistive touchscreen and uses two
+ * independent PID controllers to command the X- and Y-axis servos.
+ * Verify wiring, coordinate calibration, servo direction, and mechanical
+ * travel limits before operating the prototype.
  *
  * Required libraries:
  * - PID_v1 (Brett Beauregard Arduino PID Library)
