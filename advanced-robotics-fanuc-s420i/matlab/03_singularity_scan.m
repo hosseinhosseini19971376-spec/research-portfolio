@@ -1,7 +1,7 @@
 %% FANUC S-420i — joint-grid singularity scan
-% The report's code in the workspace section computes Jacobian determinants
-% and stores singular configurations; it does not generate the plotted
-% workspace point cloud. The complete point-cloud code is absent.
+% Evaluates the geometric Jacobian over a discrete joint grid and stores
+% configurations whose determinant magnitude is below a numerical tolerance.
+% The tolerance is scale-dependent and should be interpreted accordingly.
 
 clear; clc;
 run('02_peter_corke_robot_model.m');
