@@ -70,7 +70,7 @@ addpath('matlab', 'models')
 MPC_manipulator
 ```
 
-The script opens the nonlinear MPC model and starts the simulation. The other studies can be opened from their respective Simulink files.
+The script validates the continuous-time state and custom inequality functions using `validateFcns`, then opens the nonlinear MPC model and starts the simulation. The configured prediction horizon is 10 steps and the control horizon is 2 steps. See [model assumptions and NMPC configuration](MODEL_ASSUMPTIONS.md) for the parameter set, passivity-constraint scope, and design limitations. The other studies can be opened from their respective Simulink files.
 
 ## Repository map
 
@@ -81,7 +81,8 @@ The script opens the nonlinear MPC model and starts the simulation. The other st
 - `matlab/getPassivityInput.m` — passivity-related input calculation.
 - `matlab/manipulatorIneqConFcn.m` — NMPC inequality constraint.
 - `matlab/MPC_manipulator.m` — model initialization and simulation entry point.
+- [`MODEL_ASSUMPTIONS.md`](MODEL_ASSUMPTIONS.md) — physical parameter assumptions, NMPC settings, and constraint scope.
 
 ## Limitations and validation status
 
-These are model-based studies; the repository does not include a physical robot test bench or measured hardware data. Results depend on the assumptions and parameter values embedded in each model. The NMPC MATLAB functions are provided for inspection and execution, but the repository does not claim independent validation across MATLAB releases or physical manipulators.
+These are model-based studies; the repository does not include a physical robot test bench or measured hardware data. The gravity-compensation and communication-loss studies are supplied as Simulink model files without separate MATLAB source scripts or initialization datasets, so their internal logic must be inspected in Simulink before independent reproduction. Results depend on the assumptions and parameter values embedded in each model. The NMPC initialization now includes a `validateFcns` step, but that validation and the simulations have not been executed as part of this documentation revision. No physical manipulator validation or measured performance is claimed.
