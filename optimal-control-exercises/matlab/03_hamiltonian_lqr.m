@@ -1,6 +1,5 @@
-%% Hamiltonian LQR - unconstrained input
-% Extracted from source paragraph range: 373-520.
-% Original state-space, Riccati recursion, simulation, and cost calculation retained.
+%% Hamiltonian LQR for delayed teleoperation with unconstrained inputs
+% Computes a finite-horizon quadratic regulator and simulates the resulting response.
 
 clc;
 clear;
