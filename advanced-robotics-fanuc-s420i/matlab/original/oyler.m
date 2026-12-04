@@ -49,5 +49,5 @@ for i=6:-1:1
 end
 TAV=[tav{1};tav{2};tav{3};tav{4};tav{5};tav{6}];
 M=jacobian(TAV,[teta1dd, teta2dd ,teta3dd ,teta4dd ,teta5dd ,teta6dd]);
-C=jacobian(TAV,[teta1dot,teta2dot,teta3dot,teta4dot,teta5dot,teta6dot]);
+C=sym(1/2)*jacobian(TAV,[teta1dot,teta2dot,teta3dot,teta4dot,teta5dot,teta6dot]);
 g=subs(subs(TAV,teta_dot.',zeros(6,1)),teta_dd.',zeros(6,1))
