@@ -41,7 +41,7 @@ The project also includes:
 
 ![Robot visualization and end-effector path](figures/peter_corke_environment.avif)
 
-The workspace image is included as a visualization. The supplementary workspace script is exploratory and should be checked and adapted before relying on it to reproduce the plotted point cloud.
+The workspace image is a stored visualization and has not been regenerated during this review. The supplementary workspace script now produces a reproducible 5,000-sample joint-space point cloud using a fixed random seed; exact point-by-point agreement with the stored image is not claimed. The main DH and geometric-Jacobian equations were also checked by an independent numerical spot-check against finite differences at ten sample configurations (maximum absolute discrepancy approximately 6.7×10⁻⁹). This checks the equations for the configured model, not the physical accuracy of the FANUC dimensions or MATLAB execution.
 
 ## Joint dynamics
 
@@ -49,9 +49,9 @@ The symbolic Lagrangian formulation is organized around:
 
 `M(q) q̈ + C(q,q̇) q̇ + G(q) = τ`.
 
-The repository contains a mass-matrix construction, a velocity-dependent term based on Christoffel symbols, and a gravity vector. A separate recursive Newton–Euler-style implementation is also included, along with an interface template for Peter Corke's `rne` function.
+The repository contains a mass-matrix construction, a velocity-dependent term based on Christoffel symbols, and a gravity vector. The Christoffel-based Coriolis matrix and the velocity-dependent matrix in the simplified recursive formulation have been corrected so that multiplication by joint velocity reproduces the corresponding quadratic velocity term. A separate recursive Newton–Euler-style implementation and an interface template for Peter Corke's `rne` function are also included.
 
-Numerical torque evaluation requires physically consistent link masses, center-of-mass locations, inertia tensors, gravity direction, and length units. The current symbolic examples use simplified inertia assumptions and do not provide a complete identified rigid-body parameter set.
+The Lagrangian script currently places each link's translational mass at its frame origin, uses scalar rotational-inertia placeholders, and employs simplified potential-energy expressions. The recursive formulation uses point-mass forces and omits complete link rotational-inertia terms. These are educational/symbolic approximations, not a fully identified six-axis rigid-body model. Numerical torque evaluation requires physically consistent link masses, centre-of-mass locations, full inertia tensors, gravity direction, and length units.
 
 ## MATLAB implementation map
 
@@ -91,6 +91,6 @@ Run the Robotics Toolbox model and Jacobian scan only after installing the requi
 - The current Robotics Toolbox model treats all six axes as revolute. Confirm the physical joint classification and limits before interpreting the model as an exact robot replica.
 - The determinant threshold in the singularity scan is a numerical screening value and depends on scaling and units.
 - The symbolic dynamics are not a fully identified physical model. Complete masses, centers of mass, and inertia tensors are required for defensible numerical torque predictions.
-- The supplementary scripts are retained as additional material and may require adaptation before execution.
+- The supplementary scripts are documented individually. The inverse-kinematics elbow/shoulder angle expressions, ZYZ gamma extraction, workspace sampler, path-simulation starting pose, and legacy Coriolis constructions have received static corrections. The separate SCARA-style `forward.m` demo is retained but is not part of the FANUC S-420i model.
 
 See [model assumptions and parameter notes](MODEL_ASSUMPTIONS.md).
