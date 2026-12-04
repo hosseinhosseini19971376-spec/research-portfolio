@@ -76,7 +76,7 @@ for k = 1:6
 end
 C = simplify(expand(C));
 
-% Potential energy expressions transcribed from the report.
+% Potential energy expressions for the simplified link model.
 P1 = m1*g0;
 P2 = m2*g0*(1 + 0.95*sin(q(2)));
 P3 = m3*g0*(0.9*sin(q(3)) + 0.95*sin(q(2)) + 1);
