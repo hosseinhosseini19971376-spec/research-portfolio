@@ -1,6 +1,6 @@
 %% FANUC S-420i — recursive Newton-Euler dynamics
-% Source formulation retained; physical masses and COM distances remain
-% symbolic. The source does not provide full inertia tensors.
+% Simplified symbolic recursive formulation using point-mass forces.
+% Complete rigid-body inertia tensors and identified COM parameters are absent.
 
 clear; clc;
 N = 6;
