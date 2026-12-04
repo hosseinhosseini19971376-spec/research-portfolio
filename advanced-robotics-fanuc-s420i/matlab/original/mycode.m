@@ -1,3 +1,7 @@
+% LEGACY COMBINED ANALYSIS SCRIPT.
+% Prefer the maintained, separated kinematics and dynamics scripts in ../.
+% This file is retained for reference and is not the primary execution path.
+
 % syms teta alpha  a  d
 
 clc
