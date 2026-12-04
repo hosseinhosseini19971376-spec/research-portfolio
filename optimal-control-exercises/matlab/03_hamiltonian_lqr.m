@@ -29,8 +29,8 @@ N = numel(t);
 H = [1 0 0 0;0 2 0 0;0 0 3 0;0 0 0 4];
 Q = [1 0 0 0;0 2 0 0;0 0 3 0;0 0 0 4];
 R = [1 0;0 2];
-M = inv(eye(2) - td * td * Bm * (Rm + G2 * Ks) * Bs * Rs);
-S = inv(eye(2) - td * td * Bs * Rs * Bm * (Rm + G2 * Ks));
+M = (eye(2) - td^2*Bm*(Rm + G2*Ks)*Bs*Rs) \\ eye(2);
+S = (eye(2) - td^2*Bs*Rs*Bm*(Rm + G2*Ks)) \\ eye(2);
 A11 = M * (Am + Bm * Km - td * Bm * (Rm + G2 * Ks) * Bs * Rs);
 A12 = M * (Bm * (Rm + G2 * Ks) - td * Bm * (Rm + G2 * Ks) * (As + Bs * Ks));
 A21 = S * (Bs * Rs - td * Bs * Rs * (Am + Bm * Km));
@@ -123,5 +123,9 @@ grid on
 xlabel('Iteration');
 ylabel('U');
 legend('u1','u2')
-%%% cost
-Jopt = x(1,end)^2+2* x(2,end)^2+3*x(3,end)^2+4*x(4,end)^2+ sum(x(1,:).^2 + 2*x(2,:).^2 +3*x(3,:).^2 +4*x(4,:).^2+u(1,:).^2+2*u(2,:).^2 )*Ts
+%% Finite-horizon objective
+runningCost = 0;
+for k = 1:N-1
+    runningCost = runningCost + Ts*(x(:,k)'*Q*x(:,k) + u(:,k)'*R*u(:,k));
+end
+Jopt = 0.5*(runningCost + x(:,N)'*H*x(:,N));
