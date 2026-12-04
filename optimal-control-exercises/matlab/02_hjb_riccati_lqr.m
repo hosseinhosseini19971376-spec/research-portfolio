@@ -1,6 +1,5 @@
-%% HJB / Riccati LQR implementation extracted from the source DOCX
-% Source paragraph range: 206-302.
-% The original recursion and indexing are preserved; see EXTRACTION_NOTES.md.
+%% Riccati-based LQR for the delayed teleoperation model
+% Integrates a finite-horizon Riccati recursion and simulates state and input responses.
 
 clc;
 clear;
