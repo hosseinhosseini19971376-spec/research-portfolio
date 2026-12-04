@@ -45,6 +45,6 @@ Before running the controller on the prototype:
 
 The touch-contact heuristic treats a reading as valid when X is nonzero and Y is outside the raw-count exclusion band 740–751; it does not use a pressure threshold. The PID objects use DIRECT action on both axes. Verify the touchscreen coordinate orientation and each servo's direction with the mechanism unloaded before placing the ball.
 
-The initial regulation loop accumulates in-band detections without resetting the counter on every out-of-band sample. The monitoring loop also does not independently validate touchscreen contact before using a reading.
+The stability counter now advances only when the 50 ms PID sample is computed and resets whenever a valid sample leaves the target band. Reaching 125 consecutive in-band samples therefore represents approximately 6.25 seconds of sampled stability. No-contact intervals are counted at the same 50 ms rate: the firmware commands neutral servo angles after 75 intervals (3.75 seconds) and detaches the servos after 150 intervals (7.5 seconds). The monitoring loop validates contact before using coordinates; invalid samples keep the servos detached.
 
 The sketch explicitly configures D9 as an output for the status signal.
