@@ -48,7 +48,8 @@ Jw_method2 = simplify(jacobian(omega, qdot));
 J_method2 = simplify([Jv_method2; Jw_method2]);
 
 difference = simplify(J_method1 - J_method2);
-methods_match = isequal(difference, sym(zeros(6,6)));
+zero_check = isAlways(difference == 0, 'Unknown', 'false');
+methods_match = all(zero_check(:));
 
 disp('Geometric Jacobian:'); pretty(J_method1);
 disp('Differential Jacobian:'); pretty(J_method2);
