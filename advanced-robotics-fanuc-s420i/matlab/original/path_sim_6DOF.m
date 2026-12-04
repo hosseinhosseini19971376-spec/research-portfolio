@@ -58,7 +58,12 @@ L6 = linspace(0, 720*(pi/180),N);
 for x=1:1:N-1
     Robot.plot([L1(x) L2(x) L3(x) L4(x) L5(x) L6(x)]);
     T = Robot.fkine([L1(x) L2(x) L3(x) L4(x) L5(x) L6(x)]);
-    plot3(T.t(1),T.t(2),T.t(3),'.');
+    if isnumeric(T)
+        p = T(1:3, 4);
+    else
+        p = T.t(:);
+    end
+    plot3(p(1), p(2), p(3), '.');
     hold on
 end
 
