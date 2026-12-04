@@ -40,7 +40,9 @@ The toolbox example uses a zero joint vector as its demonstration configuration 
 
 ## Dynamic-model assumptions
 
-The symbolic Lagrangian implementation uses simplified link-inertia terms and symbolic physical parameters. The recursive Newton–Euler implementation is also simplified and does not provide a complete rigid-body inertial model.
+The symbolic Lagrangian implementation uses simplified link-inertia terms and symbolic physical parameters. In particular, its translational Jacobians currently locate each link mass at the corresponding link-frame origin rather than at an identified centre of mass, its rotational inertia is represented by one scalar per link rather than a full inertia tensor, and its potential-energy terms are simplified expressions. The resulting matrices are useful for symbolic study but are not a complete identified FANUC rigid-body model.
+
+The recursive Newton–Euler implementation uses a modified-DH parameter layout equivalent to the standard-DH chain for the supplied parameter set, but its force recursion uses point-mass centre-of-mass offsets and omits the full link rotational-inertia torque terms. It is therefore a simplified recursive formulation, not a complete rigid-body Newton–Euler model. The Coriolis matrix construction in both symbolic scripts has been corrected so that the matrix multiplied by joint velocity reproduces the quadratic velocity-dependent term.
 
 Defensible numerical torque calculations require, at minimum:
 
