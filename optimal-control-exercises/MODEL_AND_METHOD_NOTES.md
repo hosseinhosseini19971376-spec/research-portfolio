@@ -36,3 +36,10 @@ The Simulink MATLAB Function file returns derivatives for the plant states, nega
 ## Reproduction notes
 
 Run each MATLAB script independently because each script initializes and clears its own workspace. Use a compatible MATLAB release and inspect generated plots and cost values after execution. The code and parameter sets are provided for study; no independent execution or regression-test result is claimed by this repository revision.
+
+
+## Bounded-input and state-costate implementation details
+
+The saturated-feedback script uses symmetric input bounds of `-0.1 <= u_i <= 0.1` for both channels. It first computes the unconstrained Riccati input and then clips each component before propagating the plant state. This provides a bounded feedback simulation, but it does not solve the full constrained finite-horizon optimal-control problem because the Riccati matrix is still obtained from the unconstrained problem.
+
+The standalone Simulink function uses the negative-costate convention, for which the costate derivative is written as `p_dot = Q*x - A'*p`. Its state penalty is `Q = I`, and its two accumulated input-energy states use unit weights. This differs from the main scripts, which use `Q = diag([1 2 3 4])` and `R = diag([1 2])`. The two formulations should not be combined without reconciling their cost definitions. The function also returns two constant auxiliary states (`p5` and `p6`); no active dynamics or state-constraint logic is implemented for those variables.
