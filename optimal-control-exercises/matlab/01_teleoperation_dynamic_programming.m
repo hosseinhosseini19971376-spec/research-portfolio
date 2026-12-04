@@ -1,8 +1,6 @@
-%% Teleoperation system - finite-horizon dynamic programming
-% Extracted from "تمرینهای کنترل بهینه" (57-page DOCX).
-% Source sections: Teleoperation model and dynamic-programming analysis.
-% The A/B block assembly is written explicitly from the A11...B22 equations
-% repeated later in the same source document.
+%% Finite-horizon dynamic programming for delayed teleoperation
+% Assembles the coupled master-slave state-space model and computes a
+% finite-horizon feedback law through backward dynamic-programming recursion.
 
 clc;
 clear;
