@@ -44,7 +44,7 @@ P = zeros(4,4,N);
 P(:,:,N) = H;
 for k = N-1:-1:1
     Pnext = P(:,:,k+1);
-    P(:,:,k) = Pnext + Ts*(Q - Pnext*B*(R\\B')*Pnext ...
+    P(:,:,k) = Pnext + Ts*(Q - Pnext*B*(R\B')*Pnext ...
         + Pnext*A + A'*Pnext);
     P(:,:,k) = 0.5*(P(:,:,k) + P(:,:,k)');
 end
