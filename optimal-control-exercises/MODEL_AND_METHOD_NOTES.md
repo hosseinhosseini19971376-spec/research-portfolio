@@ -21,17 +21,17 @@ These are example model values embedded in the MATLAB files. They are not identi
 
 ## Optimization structure
 
-The finite-horizon formulations combine a terminal penalty and a running cost. The state weighting matrices penalize deviations from the desired state or reference, while the input weighting matrix penalizes control effort.
+The finite-horizon formulations combine a terminal penalty and a running cost. The state weighting matrices penalize deviations from the desired state or reference, while the input weighting matrix penalizes control effort. The delayed plant matrices assembled in the MATLAB scripts are continuous-time matrices. The dynamic-programming implementation now discretizes them with an exact zero-order hold and scales the running weights by the sample interval before applying the discrete Riccati recursion.
 
 - **Dynamic programming:** computes a backward finite-horizon recursion and applies the resulting feedback gains to the forward state simulation.
 - **Riccati-based LQR:** integrates a time-varying Riccati equation and computes the corresponding feedback input.
-- **Hamiltonian LQR:** formulates the quadratic regulator through the Hamiltonian/costate structure.
-- **Linear-quadratic tracking:** introduces a time-varying reference and an additional affine term in the feedback law.
-- **Pontryagin with input bounds:** uses costate-based switching logic to keep the control inputs within prescribed bounds.
+- **Continuous-time Riccati LQR:** integrates the Riccati differential equation backward from the terminal penalty and uses the resulting time-varying feedback matrix.
+- **Linear-quadratic tracking:** adds a time-varying affine term to the Riccati feedback law to track the sinusoidal reference.
+- **Box-saturated Riccati feedback:** clips the unconstrained LQR input to the prescribed bounds. This is a saturated-feedback approximation; it is not an exact solution of the constrained two-point boundary-value problem.
 
 ## State–costate function
 
-The Simulink MATLAB Function file returns derivatives for the plant states, costates, and accumulated input-energy states. It must be placed inside a Simulink model and connected to integrators. The repository does not include that enclosing model.
+The Simulink MATLAB Function file returns derivatives for the plant states, negative-costate variables, and accumulated input-energy states. Its coefficient matrix is synchronized with the delayed teleoperation state model, while its costate state penalty uses an identity weighting and its input-energy accumulators use unit weights. It is therefore a separate state-costate formulation, not an automatic drop-in replacement for the weighted cost functions in the other scripts. It must be placed inside a Simulink model and connected to integrators; the repository does not include that enclosing model.
 
 ## Reproduction notes
 
