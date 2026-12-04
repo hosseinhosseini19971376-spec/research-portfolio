@@ -1,7 +1,7 @@
 %% FANUC S-420i — Lagrangian dynamics
-% M(q) from translational and rotational Jacobians;
-% C(q,qdot) from Christoffel symbols; G(q) from potential energy.
-% The report uses scalar link inertias and symbolic physical parameters.
+% M(q) is assembled from translational and rotational Jacobians.
+% C(q,qdot) is formed from Christoffel symbols and G(q) from potential energy.
+% This is a simplified symbolic model with scalar inertia placeholders.
 
 clear; clc;
 [q, a, d, alpha, theta] = fanuc_s420i_dh();
