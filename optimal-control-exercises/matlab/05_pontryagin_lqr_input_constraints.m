@@ -41,58 +41,28 @@ B21 = S * Bs;
 B22 = -S * td * Bs * Rs * Bm;
 A = [A11 A12;A21 A22];
 B = [B11 B12;B21 B22];
-K = zeros(4 , 4 , N);
-K(:,:,N) = H ;
-for i = N-1:-1:2
-K(:,:,i-1) = K(: , : , i) + Ts*(Q -K(: , : , i)*B*R^(-1)*B'*K(: , : , i)+K(: , : , i)*A+A'*K(: , : , i)) ;
+P = zeros(4,4,N);
+P(:,:,N) = H;
+for k = N-1:-1:1
+    Pnext = P(:,:,k+1);
+    P(:,:,k) = Pnext + Ts*(Q - Pnext*B*(R\B')*Pnext ...
+        + Pnext*A + A'*Pnext);
+    P(:,:,k) = 0.5*(P(:,:,k) + P(:,:,k)');
 end
-%%%%
-K11 = K(1 ,1 ,:);
-K12 = K(1,2,:);
-K22 = K(2,2,:);
-K11 = K11(:);
-K12 = K12(:);
-K22 = K22(:);
-K33 = K(3,3,:);
-K33 = K33(:);
-K44 = K(4,4,:);
-K44 = K44(:);
-K13 = K(1,3,:);
-K13 = K13(:);
-K23 = K(2,3,:);
-K23 = K23(:);
-K34 = K(3,4,:);
-K34 = K34(:);
-K14 = K(1,4,:);
-K14 = K14(:);
-K24 = K(2,4,:);
-K24 = K24(:);
-%%
-x = zeros(4 , N) ; x(: , 1) = [1;-1;3;-3];
-u = zeros(2 , N) ;
+
+%% Forward simulation with box-saturated Riccati feedback
+x = zeros(4,N);
+x(:,1) = [1;-1;3;-3];
+u = zeros(2,N);
+uMin = [-0.1;-0.1];
+uMax = [0.1;0.1];
+
 for i = 1:N-1
-u(:,i) = -R^(-1)*B'*K(:,:,i)*x(: ,i);
-x(: , i+1) = x(: , i) + Ts*(A*x(: , i) + B*u(:,i));
-p(: , i)=K(:,:,i)*x(: ,i);
-z(: , i)=(1.32/2)*p(2, i)+(0.56/2)*p(4, i);
-w(: , i)=(0.67/4)*p(2, i)+(0.004/4)*p(4, i);
-%u1
-if( z(: , i)>=.1)
-u(1,i)=-0.1;
-elseif( z(: , i)<=-.1)
-u(1,i)=0.1;
-else
-u(1,i)=-z(: , i);
+    uUnconstrained = -(R\(B'*P(:,:,i)*x(:,i)));
+    u(:,i) = min(max(uUnconstrained,uMin),uMax);
+    x(:,i+1) = x(:,i) + Ts*(A*x(:,i) + B*u(:,i));
 end
-%u2
-if( w(: , i)>=.1)
-u(2,i)=-0.1;
-elseif( w(: , i)<=-.1)
-u(2,i)=0.1;
-else  % normalized from source's invalid else(condition) syntax
-u(2,i)=-w(: , i);
-end
-end
+
 figure(2) ;
 subplot(211);
 plot(t ,x , 'LineWidth' , 2);
@@ -106,5 +76,9 @@ grid on
 xlabel('Iteration');
 ylabel('U');
 legend('u1','u2')
-%%% cost
-Jopt = x(1,end)^2+2* x(2,end)^2+3*x(3,end)^2+4*x(4,end)^2+ sum(x(1,:).^2 + 2*x(2,:).^2 +3*x(3,:).^2 +4*x(4,:).^2+u(1,:).^2+2*u(2,:).^2 )*Ts
+%% Finite-horizon objective
+runningCost = 0;
+for k = 1:N-1
+    runningCost = runningCost + Ts*(x(:,k)'*Q*x(:,k) + u(:,k)'*R*u(:,k));
+end
+Jopt = 0.5*(runningCost + x(:,N)'*H*x(:,N));
