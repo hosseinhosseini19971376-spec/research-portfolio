@@ -1,23 +1,44 @@
-# Optimal Control Design: Dynamic Programming, LQR, and Constrained Tracking
+# Optimal Control of Delayed Teleoperation and Tracking Systems
 
-**Seyedhossein Seyedhosseini and Homa Golestaninejad**
+## Project overview
 
-The teleoperation example models two robots coupled through a delayed communication link. It uses finite-horizon dynamic programming to choose a sequence of commands while accounting for tracking error and control effort.
+This project studies finite-horizon optimal control for a delayed master–slave teleoperation model and several related regulator and tracking problems. The examples compare dynamic programming and Riccati-based formulations, extend quadratic regulation to reference tracking, and consider bounded control inputs.
 
-The companion examples isolate three related design questions. How much effort should a regulator spend correcting a state error? How should the command change when the target moves? What happens when the actuator reaches its input limit?
+The central teleoperation model couples master and slave dynamics through a communication delay. Its state-space representation is used to calculate control inputs that balance state error against control effort.
 
-## MATLAB implementations
+## Model and objective
 
-| File | Method |
-| --- | --- |
-| [01_teleoperation_dynamic_programming.m](matlab/01_teleoperation_dynamic_programming.m) | Delayed teleoperation model and finite-horizon dynamic programming |
-| [02_hjb_riccati_lqr.m](matlab/02_hjb_riccati_lqr.m) | HJB / Riccati LQR implementation |
-| [03_hamiltonian_lqr.m](matlab/03_hamiltonian_lqr.m) | Hamiltonian LQR with unconstrained inputs |
-| [04_hamiltonian_lqt_tracking.m](matlab/04_hamiltonian_lqt_tracking.m) | Linear-quadratic tracking of a sinusoidal reference |
-| [05_pontryagin_lqr_input_constraints.m](matlab/05_pontryagin_lqr_input_constraints.m) | Pontryagin formulation with bounded control inputs |
+The MATLAB examples use a four-state model assembled from the master and slave subsystems. The control vector contains two inputs. The finite-horizon objective combines a terminal state penalty with running state and input penalties.
 
-## Simulink function
+The scripts define example physical and control parameters, including master/slave inertia and damping, coupling terms, feedback gains, communication delay, and the weighting matrices. These values describe the included simulation cases and should not be interpreted as identified parameters for a particular physical teleoperation device.
 
-[euler_constrained_fcn.m](simulink/euler_constrained_fcn.m) — MATLAB Function block source for the state, costate, and accumulated input-energy derivatives.
+## Methods and implementations
 
-Run each example separately in MATLAB. To use the state–costate function in Simulink, place it in a MATLAB Function block and connect its derivatives to integrators.
+| MATLAB file | Method | Main purpose |
+|---|---|---|
+| [01_teleoperation_dynamic_programming.m](matlab/01_teleoperation_dynamic_programming.m) | Finite-horizon dynamic programming | Backward feedback recursion for the delayed master–slave model |
+| [02_hjb_riccati_lqr.m](matlab/02_hjb_riccati_lqr.m) | Riccati-based LQR | Time-varying quadratic regulation |
+| [03_hamiltonian_lqr.m](matlab/03_hamiltonian_lqr.m) | Hamiltonian LQR | Unconstrained optimal regulation |
+| [04_hamiltonian_lqt_tracking.m](matlab/04_hamiltonian_lqt_tracking.m) | Linear-quadratic tracking | Tracking a time-varying sinusoidal reference |
+| [05_pontryagin_lqr_input_constraints.m](matlab/05_pontryagin_lqr_input_constraints.m) | Pontryagin formulation | Optimal control with bounded input values |
+
+The scripts generate state, input, gain, or cost plots when executed. The results depend on the selected time horizon, parameter values, initial conditions, and weighting matrices.
+
+## State–costate model
+
+[The MATLAB Function block implementation](simulink/euler_constrained_fcn.m) defines state, costate, and accumulated input-energy derivatives for a constrained optimal-control formulation. It is intended to be placed inside a Simulink model with integrators connected to the derivative outputs; a complete enclosing Simulink model is not included in this repository.
+
+## Running the examples
+
+Requirements:
+
+- MATLAB
+- Simulink for the state–costate function example
+
+Run each MATLAB script separately from the `matlab/` directory. The scripts initialize their own workspace and generate their plots during execution. To use the state–costate function, create a MATLAB Function block, insert the function, and connect the state, costate, and accumulated-cost derivatives to the corresponding integrators.
+
+## Limitations and reproducibility
+
+The repository provides the mathematical implementations and example parameter sets, but does not include a complete teleoperation hardware platform, measured plant data, or a full Simulink model for every formulation. The scripts have not been independently executed and regression-tested as part of this documentation revision. Numerical performance should therefore be established by running the scripts in a compatible MATLAB environment and checking the resulting trajectories and cost values.
+
+See [model and method notes](MODEL_AND_METHOD_NOTES.md).
