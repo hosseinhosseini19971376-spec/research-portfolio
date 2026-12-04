@@ -40,10 +40,13 @@ B21 = S * Bs;
 B22 = -S * td * Bs * Rs * Bm;
 A = [A11 A12;A21 A22];
 B = [B11 B12;B21 B22];
-P = zeros(4 , 4 , N);
-P(:,:,N) = H ;
-for k = N-1:-1:2
-P(:,:,k-1) = P(: , : , k) + Ts*(Q -P(: , : , k)*B*R^(-1)*B'*P(: , : , k)+P(: , : , k)*A+A'*P(: , : , k)) ;
+P = zeros(4,4,N);
+P(:,:,N) = H;
+for k = N-1:-1:1
+    Pnext = P(:,:,k+1);
+    P(:,:,k) = Pnext + Ts*(Q - Pnext*B*(R\\B')*Pnext ...
+        + Pnext*A + A'*Pnext);
+    P(:,:,k) = 0.5*(P(:,:,k) + P(:,:,k)');
 end
 %%%%
 P11 = P(1 ,1 ,:);
@@ -68,10 +71,10 @@ P24 = P(2,4,:);
 P24 = P24(:);
 %%
 x = zeros(4 , N) ; x(: , 1) = [1;-1;3;-3];
-u = zeros(2 , N) ;
+u = zeros(2,N);
 for i = 1:N-1
-u(:,i) = -R^(-1)*B'*P(:,:,i)*x(: ,i);
-x(: , i+1) = x(: , i) + Ts*(A*x(: , i) + B*u(:,i));
+    u(:,i) = -(R\\(B'*P(:,:,i)*x(:,i)));
+    x(:,i+1) = x(:,i) + Ts*(A*x(:,i) + B*u(:,i));
 end
 figure(2) ;
 subplot(211);
@@ -86,4 +89,9 @@ grid on
 xlabel('Iteration');
 ylabel('U');
 legend('U')
-%%% cost
+%% Finite-horizon objective
+runningCost = 0;
+for k = 1:N-1
+    runningCost = runningCost + Ts*(x(:,k)'*Q*x(:,k) + u(:,k)'*R*u(:,k));
+end
+Jopt = 0.5*(runningCost + x(:,N)'*H*x(:,N));
