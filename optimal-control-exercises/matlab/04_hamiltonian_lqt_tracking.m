@@ -42,73 +42,80 @@ B21 = S * Bs;
 B22 = -S * td * Bs * Rs * Bm;
 A = [A11 A12;A21 A22];
 B = [B11 B12;B21 B22];
-K = zeros(4 , 4 , N);
-K(:,:,N) = H ;
-f = zeros(4 , 1 , N);
-f(:,:,N) = -H*r(: ,N) ;
-for i = N-1:-1:2
-K(:,:,i-1) = K(: , : , i) + Ts*(Q -K(: , : , i)*B*R^(-1)*B'*K(: , : , i)+K(: , : , i)*A+A'*K(: , : , i)) ;
-f(: , : , i-1) = f(: , : , i) + Ts*((A'-K(:,:,i)*B*R^(-1)*B')*f(:,:,i)-Q*r(: , i));
+P = zeros(4,4,N);
+P(:,:,N) = H;
+f = zeros(4,1,N);
+f(:,:,N) = -H*r(:,N);
+
+for k = N-1:-1:1
+    Pnext = P(:,:,k+1);
+    fnext = f(:,:,k+1);
+    P(:,:,k) = Pnext + Ts*(Q - Pnext*B*(R\B')*Pnext ...
+        + Pnext*A + A'*Pnext);
+    P(:,:,k) = 0.5*(P(:,:,k) + P(:,:,k)');
+
+    f(:,:,k) = fnext + Ts*((A' - Pnext*B*(R\B'))*fnext ...
+        - Q*r(:,k+1));
 end
 %%%%
-K11 = K(1 ,1 ,:);
-K12 = K(1,2,:);
-K22 = K(2,2,:);
-K11 = K11(:);
-K12 = K12(:);
-K22 = K22(:);
-K33 = K(3,3,:);
-K33 = K33(:);
-K44 = K(4,4,:);
-K44 = K44(:);
-K13 = K(1,3,:);
-K13 = K13(:);
-K23 = K(2,3,:);
-K23 = K23(:);
-K34 = K(3,4,:);
-K34 = K34(:);
-K14 = K(1,4,:);
-K14 = K14(:);
-K24 = K(2,4,:);
-K24 = K24(:);
-plot(t ,K11, 'LineWidth' , 2);
+P11 = P(1 ,1 ,:);
+P12 = P(1,2,:);
+P22 = P(2,2,:);
+P11 = P11(:);
+P12 = P12(:);
+P22 = P22(:);
+P33 = P(3,3,:);
+P33 = P33(:);
+P44 = P(4,4,:);
+P44 = P44(:);
+P13 = P(1,3,:);
+P13 = P13(:);
+P23 = P(2,3,:);
+P23 = P23(:);
+P34 = P(3,4,:);
+P34 = P34(:);
+P14 = P(1,4,:);
+P14 = P14(:);
+P24 = P(2,4,:);
+P24 = P24(:);
+plot(t ,P11, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K12, 'LineWidth' , 2);
+plot(t ,P12, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K13, 'LineWidth' , 2);
+plot(t ,P13, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K14, 'LineWidth' , 2);
+plot(t ,P14, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K22, 'LineWidth' , 2);
+plot(t ,P22, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K23, 'LineWidth' , 2);
+plot(t ,P23, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K24, 'LineWidth' , 2);
+plot(t ,P24, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K33, 'LineWidth' , 2);
+plot(t ,P33, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K34, 'LineWidth' , 2);
+plot(t ,P34, 'LineWidth' , 2);
 grid on
 hold on
-plot(t ,K44, 'LineWidth' , 2);
+plot(t ,P44, 'LineWidth' , 2);
 grid on
-legend('K11','K12','K13','K14','K22','K23','K24','K33','K34','K44')
+legend('P11','P12','P13','P14','P22','P23','P24','P33','P34','P44')
 xlabel('Iteration');
-ylabel('K');
+ylabel('P');
 hold on
 %%
 x = zeros(4 , N) ; x(: , 1) = [1;-1;3;-3];
 u = zeros(2 , N) ;
 for i = 1:N-1
-u(:,i) = -R^(-1)*B'*(K(:,:,i)*x(: ,i)+f(:,:,i));
+u(:,i) = -(R\(B'*(P(:,:,i)*x(:,i)+f(:,:,i))));
 x(: , i+1) = x(: , i) + Ts*(A*x(: , i) + B*u(:,i));
 end
 figure(2) ;
@@ -145,10 +152,14 @@ grid on
 xlabel('Iteration');
 ylabel('U');
 legend('u1','u2')
-%%% cost
-x=x-r;
-Jopt = x(: , end)'*H*x(: , end) + ...
-0.5*(sum(x(1,:).^2+ 2*x(2,:).^2 +3*x(3,:).^2+4*x(4,:).^2   +R*u.^2));
+%% Tracking objective
+trackingError = x - r;
+runningCost = 0;
+for k = 1:N-1
+    runningCost = runningCost + Ts*(trackingError(:,k)'*Q*trackingError(:,k) ...
+        + u(:,k)'*R*u(:,k));
+end
+Jopt = 0.5*(runningCost + trackingError(:,N)'*H*trackingError(:,N));
 % Optional alternative tracking weights for a separate tuning study:
 % Q = 200*[1 0 0 0;0 2 0 0;0 0 3 0;0 0 0 4];
 % R = [0.001 0;0 0.002];
