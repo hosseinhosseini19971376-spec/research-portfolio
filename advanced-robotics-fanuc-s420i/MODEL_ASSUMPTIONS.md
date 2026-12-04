@@ -15,20 +15,22 @@ The units of the length parameters are not specified. All offsets must use one c
 
 ## Joint conventions and limits
 
-The current Peter Corke Robotics Toolbox model instantiates six revolute joints. Its configured ranges are:
+The current Peter Corke Robotics Toolbox model instantiates six revolute joints. Its configured intervals are:
 
-| Joint | Range |
-|---:|---:|
-| 1 | 0° to 360° |
-| 2 | 0° to 142° |
-| 3 | 0° to 135° |
-| 4 | 0° to 600° |
-| 5 | 0° to 260° |
-| 6 | 0° to 720° |
+| Joint | Model interval | Span |
+|---:|---:|---:|
+| 1 | 0° to 360° | 360° |
+| 2 | 0° to 142° | 142° |
+| 3 | 0° to 135° | 135° |
+| 4 | 0° to 600° | 600° |
+| 5 | 0° to 260° | 260° |
+| 6 | 0° to 720° | 720° |
 
-Supplementary comments describe the second and third axes differently from the current revolute-joint constructors. The intended physical joint types and limits must be confirmed against the robot's mechanical documentation before treating this model as an exact representation of the industrial manipulator.
+The interval widths agree with the published S-420i specification-sheet travel ranges. However, the model uses zero-based intervals rather than the absolute lower/upper controller settings shown in the S-420i maintenance manual for one documented configuration (J1: -180° to +180°, J2: -70° to +72°, J3: -105° to +30°, J4: -300° to +300°, J5: -130° to +130°, J6: -360° to +360°). The robot variant and the joint-frame offsets must therefore be reconciled before using the model for physical predictions. The current q-limits are travel-span settings for the example, not verified controller limits for a particular robot serial number or variant.
 
-The toolbox example uses a zero joint vector as its demonstration configuration so that the example lies inside the configured ranges. A configuration being inside the software limits does not establish that it is a manufacturer-approved home pose.
+The toolbox example uses a zero joint vector as its demonstration configuration so that the example lies inside the configured intervals. A configuration being inside these software intervals does not establish that it is a manufacturer-approved mastering or home pose.
+
+The maintenance manual also warns that software limits must not be used as the sole means of restricting physical robot motion; hardware overtravel protection and mechanical hardstops are separate safety provisions.
 
 ## Kinematic interpretation
 
@@ -53,3 +55,8 @@ Defensible numerical torque calculations require, at minimum:
 - a defined gravity direction and base-frame convention.
 
 Until these values and conventions are supplied and validated, the dynamics scripts should be treated as symbolic or exploratory formulations rather than a calibrated physical model.
+
+## External specification references
+
+- [FANUC S-420i specification sheet](https://tupunatron.com/wp-content/uploads/2021/09/FT-S-420i-Fanuc-robot.pdf) — variant-dependent reach and axis travel spans.
+- [S-420i Mechanical Unit Maintenance Manual, B-80505EN/06](https://studylib.net/doc/28215764/s-420i-mechanical-unit-maintenance) — example controller axis-limit settings and warnings about relying on software limits alone.
