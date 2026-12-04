@@ -68,8 +68,9 @@ const double POSITION_TOLERANCE_MM = 20.0;
 const unsigned long STABLE_COUNT_LIMIT = 125;
 
 // The source firmware uses loop-count thresholds for no-touch handling.
-unsigned int noTouchCount = 0;
+unsigned long noTouchCount = 0;
 unsigned long stableCount = 0;
+unsigned long lastNoTouchUpdateMs = 0;
 
 PID pidX(&inputX, &outputX, &setpointX, KP_X, KI_X, KD_X, DIRECT);
 PID pidY(&inputY, &outputY, &setpointY, KP_Y, KI_Y, KD_Y, DIRECT);
@@ -127,6 +128,37 @@ void commandNeutralPosition()
     servoY.write(SERVO_NEUTRAL_DEG);
 }
 
+void handleNoContact()
+{
+    stableCount = 0;
+    digitalWrite(STATUS_PIN, LOW);
+
+    // Count no-contact intervals at the controller sample rate, not loop speed.
+    unsigned long now = millis();
+    if (now - lastNoTouchUpdateMs >= PID_SAMPLE_TIME_MS) {
+        lastNoTouchUpdateMs = now;
+        noTouchCount++;
+
+        if (noTouchCount >= 75) {
+            commandNeutralPosition();
+        }
+        if (noTouchCount >= 150) {
+            detachServos();
+        }
+
+        // CSV diagnostic row: setpoints, last valid position, no-contact count.
+        Serial.print(setpointX);
+        Serial.print(",");
+        Serial.print(setpointY);
+        Serial.print(",");
+        Serial.print(inputX);
+        Serial.print(",");
+        Serial.print(inputY);
+        Serial.print(",");
+        Serial.println(noTouchCount);
+    }
+}
+
 void setup()
 {
     pinMode(STATUS_PIN, OUTPUT);
@@ -155,68 +187,60 @@ void setup()
 
 void loop()
 {
-    // Regulation stage: operate until the stability counter reaches its limit.
+    // Regulation stage: require consecutive in-band samples at the PID rate.
     while (stableCount < STABLE_COUNT_LIMIT) {
-        TSPoint contactPoint = touchScreen.getPoint();
+        TSPoint measuredPoint = touchScreen.getPoint();
 
-        if (isBallDetected(contactPoint)) {
-            noTouchCount = 0;
-            attachServos();
+        if (!isBallDetected(measuredPoint)) {
+            handleNoContact();
+            continue;
+        }
 
-            // Read the touchscreen again for the position sample used by the controller.
-            TSPoint measuredPoint = touchScreen.getPoint();
+        noTouchCount = 0;
+        lastNoTouchUpdateMs = millis();
+        attachServos();
 
-            inputX = measuredPoint.x * X_RAW_TO_MM;
-            inputY = measuredPoint.y * Y_RAW_TO_MM;
+        inputX = measuredPoint.x * X_RAW_TO_MM;
+        inputY = measuredPoint.y * Y_RAW_TO_MM;
 
+        bool updatedX = pidX.Compute();
+        bool updatedY = pidY.Compute();
+
+        if (updatedX && updatedY) {
             if (isInsideTargetBand()) {
                 stableCount++;
                 digitalWrite(STATUS_PIN, HIGH);
+            } else {
+                stableCount = 0;
+                digitalWrite(STATUS_PIN, LOW);
             }
-
-            pidX.Compute();
-            pidY.Compute();
 
             servoX.write((int)outputX);
             servoY.write((int)outputY);
-        }
-        else {
-            noTouchCount++;
-
-            if (noTouchCount == 75) {
-                // Advance the no-contact counter before issuing the neutral command.
-                noTouchCount++;
-                commandNeutralPosition();
-            }
-
-            if (noTouchCount == 150) {
-                detachServos();
-            }
-
-            // Emit the setpoint, measured coordinates, and no-contact counter.
-            Serial.print(setpointX);
-            Serial.print(",");
-            Serial.print(setpointY);
-            Serial.print(",");
-            Serial.print(inputX);
-            Serial.print(",");
-            Serial.print(inputY);
-            Serial.println(noTouchCount);
         }
     }
 
     detachServos();
 
-    // Monitoring stage: re-enable regulation if the ball leaves the target band.
+    // Monitoring stage: invalid/no-touch samples never become false position data.
     while (stableCount == STABLE_COUNT_LIMIT) {
         TSPoint measuredPoint = touchScreen.getPoint();
+
+        if (!isBallDetected(measuredPoint)) {
+            digitalWrite(STATUS_PIN, LOW);
+            detachServos();
+            continue;
+        }
 
         inputX = measuredPoint.x * X_RAW_TO_MM;
         inputY = measuredPoint.y * Y_RAW_TO_MM;
 
         if (isOutsideTargetBand()) {
-            attachServos();
             stableCount = 0;
+            noTouchCount = 0;
+            lastNoTouchUpdateMs = millis();
+            digitalWrite(STATUS_PIN, LOW);
+            attachServos();
         }
     }
 }
