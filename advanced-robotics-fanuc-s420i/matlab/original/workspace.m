@@ -39,7 +39,11 @@ end
 
 for k = 1:nSamples
     T = Robot.fkine(qSamples(k, :));
-    xyz(k, :) = T.t(:).';
+    if isnumeric(T)
+        xyz(k, :) = T(1:3, 4).';
+    else
+        xyz(k, :) = T.t(:).';
+    end
 end
 
 figure('Name', 'FANUC S-420i sampled workspace');
