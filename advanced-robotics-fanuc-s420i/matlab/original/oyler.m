@@ -1,3 +1,7 @@
+% SUPPLEMENTARY MODIFIED-DH POINT-MASS DYNAMICS DERIVATION.
+% This is an educational approximation without full link inertia tensors.
+% The maintained version is ../06_newton_euler_dynamics.m.
+
 clc
 clear all
 a=[0;0;0.95;0.24;0;0;0];
