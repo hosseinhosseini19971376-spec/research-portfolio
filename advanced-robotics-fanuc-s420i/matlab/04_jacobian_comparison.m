@@ -24,7 +24,7 @@ for k = 1:5
     O{k+1} = simplify(T0i{k}(1:3,4));
 end
 
-% Method 1: geometric Jacobian, following the report's cross-product form.
+% Method 1: geometric Jacobian constructed from joint axes and origins.
 Jv_method1 = sym(zeros(3,6));
 Jw_method1 = sym(zeros(3,6));
 for k = 1:6
