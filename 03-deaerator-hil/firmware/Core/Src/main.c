@@ -55,8 +55,9 @@ volatile uint16_t adc_value = 0;
 volatile uint8_t adc_ready = 0;   // ???? ????? ?????? ADC
 volatile uint8_t uart_ready = 1;  // ???? ???? ???? UART ???? ????? ????
 
-uint8_t valve_percentage = 0;
 char uart_buf[30];
+volatile float lcv_manual_pct = 50.0f;
+volatile float pcv_manual_pct = 50.0f;
 uint32_t last_task_time = 0;      // ???? ????????? 50 ??????????
 
 // ???????? ?????? ???? ?? ???
@@ -76,7 +77,9 @@ volatile float pcv_output_mv = 50.0; // ????? ?????? (0-100)
 
 // ???? ?????? ???? ?? ?????
 #define RX_BUFFER_SIZE 64
-uint8_t uart_rx_buffer[RX_BUFFER_SIZE];
+char uart_rx_buffer[RX_BUFFER_SIZE];
+uint8_t uart_rx_byte = 0;
+volatile uint8_t uart_rx_index = 0;
 volatile uint8_t command_received_flag = 0;
 
 // ?????? ???? ???? ?????? PI
@@ -140,10 +143,21 @@ float PI_Compute(PIController* controller, float setpoint, float pv) {
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
     if (huart->Instance == USART1) {
-        // ???? ?????? ???? ??? ?? ???? ?????? ?? ???? ???? ?? ??
-        command_received_flag = 1;
-        // ?????????? ???? ?????? ???? ????
-        HAL_UART_Receive_DMA(&huart1, uart_rx_buffer, RX_BUFFER_SIZE);
+        if (command_received_flag == 0U) {
+            if (uart_rx_byte == '\n') {
+                uart_rx_buffer[uart_rx_index] = '\0';
+                command_received_flag = 1U;
+                uart_rx_index = 0U;
+            } else if (uart_rx_byte != '\r') {
+                if (uart_rx_index < (RX_BUFFER_SIZE - 1U)) {
+                    uart_rx_buffer[uart_rx_index++] = (char)uart_rx_byte;
+                } else {
+                    uart_rx_index = 0U;
+                    memset(uart_rx_buffer, 0, RX_BUFFER_SIZE);
+                }
+            }
+        }
+        HAL_UART_Receive_IT(&huart1, &uart_rx_byte, 1U);
     }
 }
 
@@ -218,13 +232,13 @@ int main(void)
   /* USER CODE BEGIN 2 */
     // ???????? ????? ???????? (?????? Kp, Ki ? ... ?? ?? ?? ?????? ??? ???????)
     // dt ???? ?? ???? ????? ??? ??? ???? (???? 0.02 ???? 50Hz)
-    PI_Init(&lcv_controller, 160.55664003244027, 0.4142093230508659, 20.0f, 80.0f, 0.01f); 
-    PI_Init(&pcv_controller, 4.460437671360029, 0.5479391528440942, 20.0f, 80.0f, 0.01f);
+    PI_Init(&lcv_controller, 160.55664003244027, 0.4142093230508659, 20.0f, 80.0f, 0.02f); 
+    PI_Init(&pcv_controller, 4.460437671360029, 0.5479391528440942, 20.0f, 80.0f, 0.02f);
     
 		
 
     // ???? ?????? ???? ?? UART ?? ???? ???????
-    HAL_UART_Receive_DMA(&huart1, uart_rx_buffer, RX_BUFFER_SIZE);
+    HAL_UART_Receive_IT(&huart1, &uart_rx_byte, 1U);
 
     // ???? ????? ??????
     HAL_TIM_Base_Start_IT(&htim2); // ????? ??? ?? ??????? ????
@@ -234,23 +248,33 @@ int main(void)
   /* USER CODE BEGIN WHILE */
    while (1) {
 if (command_received_flag) {
-    command_received_flag = 0;
+    char command_copy[RX_BUFFER_SIZE];
+    __disable_irq();
+    memcpy(command_copy, uart_rx_buffer, RX_BUFFER_SIZE);
+    command_received_flag = 0U;
+    __enable_irq();
+
     char valve_char;
-    int l_mode, p_mode; // ???????? ???? ???? ?????? ????
-    float l_sp, l_pv, p_sp, p_pv;
-    
-    if (sscanf((char*)uart_rx_buffer, "%c,%d,%f,%f,%d,%f,%f", &valve_char, &l_mode, &l_sp, &l_pv, &p_mode, &p_sp, &p_pv) == 7) {
-        if (valve_char == 'B') {
-            lcv_mode = (l_mode == 1) ? MODE_AUTO : MODE_MANUAL;
-            L_setpoint = l_sp;
-            L_process_var = l_pv;
-            
-            pcv_mode = (p_mode == 1) ? MODE_AUTO : MODE_MANUAL;
-            P_setpoint = p_sp;
-            P_process_var = p_pv;
-        }
+    int l_mode, p_mode;
+    float l_sp, l_pv, p_sp, p_pv, l_manual, p_manual;
+
+    if (sscanf(command_copy, "%c,%d,%f,%f,%d,%f,%f,%f,%f",
+               &valve_char, &l_mode, &l_sp, &l_pv,
+               &p_mode, &p_sp, &p_pv, &l_manual, &p_manual) == 9 && valve_char == 'B') {
+        lcv_mode = (l_mode == 1) ? MODE_AUTO : MODE_MANUAL;
+        L_setpoint = l_sp;
+        L_process_var = l_pv;
+        lcv_manual_pct = l_manual;
+        if (lcv_manual_pct < 0.0f) lcv_manual_pct = 0.0f;
+        if (lcv_manual_pct > 100.0f) lcv_manual_pct = 100.0f;
+
+        pcv_mode = (p_mode == 1) ? MODE_AUTO : MODE_MANUAL;
+        P_setpoint = p_sp;
+        P_process_var = p_pv;
+        pcv_manual_pct = p_manual;
+        if (pcv_manual_pct < 0.0f) pcv_manual_pct = 0.0f;
+        if (pcv_manual_pct > 100.0f) pcv_manual_pct = 100.0f;
     }
-    memset(uart_rx_buffer, 0, RX_BUFFER_SIZE);
 }
 
 uint32_t current_time = HAL_GetTick();
@@ -263,7 +287,7 @@ if (current_time - last_task_time >= 50) {
         if (selected_valve == 0) { // LCV
             if (lcv_mode == MODE_MANUAL) {
                 // ... ????? ADC ...
-                sprintf(uart_buf, "L:%.2f\n", (float)valve_percentage);
+                sprintf(uart_buf, "L:%.2f\n", (float)lcv_manual_pct);
             } else { 
                 sprintf(uart_buf, "L:%.2f\n", lcv_output_mv);
             }
@@ -271,7 +295,7 @@ if (current_time - last_task_time >= 50) {
         } else { // PCV
             if (pcv_mode == MODE_MANUAL) {
                 // ... ????? ADC ...
-                sprintf(uart_buf, "P:%.2f\n", (float)valve_percentage);
+                sprintf(uart_buf, "P:%.2f\n", (float)pcv_manual_pct);
             } else { 
                 sprintf(uart_buf, "P:%.2f\n", pcv_output_mv);
             }
