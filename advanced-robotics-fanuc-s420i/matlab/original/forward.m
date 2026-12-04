@@ -1,3 +1,7 @@
+% LEGACY SCARA-STYLE GRAPHICS DEMO — NOT THE FANUC S-420i MODEL.
+% This file depends on external ncgr_* / cgr_* functions that are not
+% included in this repository. Use the maintained FANUC scripts in ../.
+
 %%
 clc;
 clear all;
