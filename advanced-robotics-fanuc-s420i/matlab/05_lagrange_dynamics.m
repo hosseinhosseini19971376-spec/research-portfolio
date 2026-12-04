@@ -64,15 +64,13 @@ M = simplify(expand(M_trans + M_rot));
 
 C = sym(zeros(6,6));
 for k = 1:6
-    row_expression = sym(0);
-    for i = 1:6
-        for j = 1:6
+    for j = 1:6
+        for i = 1:6
             c_ijk = sym(1/2)*(diff(M(k,j),q(i)) + ...
                 diff(M(k,i),q(j)) - diff(M(i,j),q(k)));
-            row_expression = row_expression + c_ijk*qdot(i)*qdot(j);
+            C(k,j) = C(k,j) + c_ijk*qdot(i);
         end
     end
-    C(k,:) = jacobian(row_expression, qdot);
 end
 C = simplify(expand(C));
 
