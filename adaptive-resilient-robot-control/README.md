@@ -1,30 +1,87 @@
-# Adaptive Robot Manipulator Control Under Gravity Uncertainty and Communication Loss
+# Adaptive and Resilient Control of Robot Manipulators
 
-A robot arm can miss a target for different reasons. Its controller may underestimate the torque needed to counter gravity, or a follower may stop receiving its leader’s motion. The first two MATLAB/Simulink studies examine those problems separately. A third example uses nonlinear model predictive control (MPC) to choose the torques for a two-link arm.
+### Gravity compensation, communication-loss recovery, and nonlinear model predictive control
 
-## Compensating for gravity
+## Project overview
 
-The controller estimates uncertain gravity parameters while the arm moves. Proportional–derivative feedback corrects position and velocity errors. One test holds a 20° target. Another asks both joints to track a changing reference. An output-feedback variant addresses the case where joint velocity is unavailable.
+Robot-manipulator tracking can deteriorate when the controller has an inaccurate gravity model or when communication between a leader and a follower is interrupted. This project contains three related MATLAB/Simulink studies addressing those control challenges:
+
+1. adaptive compensation for uncertain gravity effects;
+2. reconstruction of a reference signal during communication outages; and
+3. nonlinear model predictive control (NMPC) for a two-link manipulator.
+
+The studies are presented separately because they address different models and control objectives.
+
+## 1. Adaptive gravity compensation
+
+The first study considers a robot manipulator whose gravity-related parameters are uncertain. A proportional–derivative feedback controller regulates position and velocity errors while the adaptive component estimates the gravity contribution.
+
+The included scenarios cover a fixed 20° target and a time-varying reference. An output-feedback variant addresses the case in which joint velocity is not directly available.
 
 ![Manipulator motion during the tracking simulation](assets/gifs/master-slave-motion.gif)
 
-[Open the tracking model](models/masterslave.slx)
+[Open the MATLAB/Simulink tracking model](models/masterslave.slx)
 
-## Following a leader when updates stop
+## 2. Reference reconstruction during communication loss
 
-During a simulated communication outage, the follower loses the leader’s current reference. Holding the last sample keeps a command available, but that sample ages as the leader moves. Low-pass filtering smooths the reconstructed reference and adds delay. First- and second-order predictors use recent samples to extrapolate the reference until updates resume.
+The second study considers leader–follower tracking when the follower temporarily stops receiving updated reference samples. It compares several ways to provide a usable reference during an outage:
+
+- **Sample-and-hold:** retains the most recently received value.
+- **Low-pass filtering:** smooths the reconstructed signal, with an associated response delay.
+- **First-order prediction:** extrapolates the reference using recent signal behavior.
+- **Second-order prediction:** uses a higher-order estimate of the reference evolution.
+
+The purpose is to maintain a control reference during missing updates and recover normal tracking when communication resumes.
 
 ![Leader–follower motion during a simulated communication outage](assets/gifs/attack-scenario.gif)
 
-The animation shows the motion during the interruption scenario. The [resilient tracking model](models/resilient2.slx) contains the alternatives for reconstructing the missing reference.
+[Open the resilient tracking model](models/resilient2.slx)
 
-## Choosing torques with nonlinear MPC
+## 3. Nonlinear model predictive control
 
-The [two-link MPC model](models/manipulatorNLMPC.slx) uses the joint angles and velocities to predict motion. Every 0.1 s, the controller chooses two torque commands subject to a passivity-related constraint. The [MATLAB functions](matlab/) define the plant dynamics, the constraint and the controller settings.
+The third study applies NMPC to a two-link robot manipulator. The state vector contains two joint positions and two joint velocities; the manipulated variables are the two joint torques. The controller predicts the plant response and applies a passivity-related inequality constraint.
 
-To run this example, start MATLAB in the project directory with Simulink and Model Predictive Control Toolbox available.
+| Setting | Value |
+|---|---:|
+| Number of states | 4 |
+| Number of manipulated variables | 2 |
+| Controller sample time | 0.1 s |
+| Output-variable weights | [2, 1, 0, 0] |
+| Passivity gain in constraint function | 0.1 |
+
+The model-specific dynamics, passivity input, and inequality constraint are implemented in MATLAB functions.
+
+[Open the nonlinear MPC model](models/manipulatorNLMPC.slx)
+
+## Software and execution
+
+Requirements:
+
+- MATLAB
+- Simulink
+- Model Predictive Control Toolbox
+- MATLAB functions in the `matlab/` directory
+- Simulink models in the `models/` directory
+
+Start MATLAB in this project directory and run:
 
 ```matlab
 addpath('matlab', 'models')
 MPC_manipulator
 ```
+
+The script opens the nonlinear MPC model and starts the simulation. The other studies can be opened from their respective Simulink files.
+
+## Repository map
+
+- `models/masterslave.slx` — gravity-compensation and tracking study.
+- `models/resilient2.slx` — reference reconstruction under communication loss.
+- `models/manipulatorNLMPC.slx` — two-link manipulator NMPC.
+- `matlab/manipulatorStateFcn.m` — nonlinear manipulator state equations.
+- `matlab/getPassivityInput.m` — passivity-related input calculation.
+- `matlab/manipulatorIneqConFcn.m` — NMPC inequality constraint.
+- `matlab/MPC_manipulator.m` — model initialization and simulation entry point.
+
+## Limitations and validation status
+
+These are model-based studies; the repository does not include a physical robot test bench or measured hardware data. Results depend on the assumptions and parameter values embedded in each model. The NMPC MATLAB functions are provided for inspection and execution, but the repository does not claim independent validation across MATLAB releases or physical manipulators.
