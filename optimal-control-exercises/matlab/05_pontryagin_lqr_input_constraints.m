@@ -1,6 +1,7 @@
-%% Pontryagin-based LQR with bounded control inputs
-% Uses costate-based switching logic to keep both control inputs within
-% their prescribed limits.
+%% Riccati LQR with box-saturated control inputs
+% Applies componentwise actuator saturation to the unconstrained Riccati
+% feedback. This is a practical saturated-LQR approximation, not an exact
+% solution of the full constrained two-point boundary-value problem.
 
 clc;
 clear;
