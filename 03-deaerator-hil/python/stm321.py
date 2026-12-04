@@ -336,8 +336,8 @@ class PowerPlantSCADA:
         self.m_w_in = np.clip(SYSTEM_PARAMS["m_w_in"]["val"], self.mc_limit_min, self.mc_limit_max)
         self.m_st_in = np.clip(SYSTEM_PARAMS["m_st_in"]["val"], self.ms_limit_min, self.ms_limit_max)
         
-        self.LC = PIController(gains_L[0], gains_L[1], self.mc_limit_min, self.mc_limit_max, self.m_w_in, rate_limit=rate_limit_mc)  
-        self.PC = PIController(gains_P[0], gains_P[1], self.ms_limit_min, self.ms_limit_max, self.m_st_in, rate_limit=rate_limit_ms)   
+        self.LC = PIController(gains_L[0] * self.mc_max / 100.0, gains_L[1] * self.mc_max / 100.0, self.mc_limit_min, self.mc_limit_max, self.m_w_in, rate_limit=rate_limit_mc)  
+        self.PC = PIController(gains_P[0] * self.ms_max / 100.0, gains_P[1] * self.ms_max / 100.0, self.ms_limit_min, self.ms_limit_max, self.m_st_in, rate_limit=rate_limit_ms)   
 
         
 
@@ -809,7 +809,7 @@ class PowerPlantSCADA:
         p_mode = 1 if self.pcv_mode == "Auto" else 0
 
         if hasattr(self, 'ser') and self.ser.is_open:
-            hil_command = f"B,{l_mode},{self.L_set:.4f},{self.L:.4f},{p_mode},{self.P_set:.4f},{self.P:.4f}\n"
+            hil_command = f"B,{l_mode},{self.L_set:.4f},{self.L:.4f},{p_mode},{self.P_set:.4f},{self.P:.4f},{self.lcv_manual_pct:.2f},{self.pcv_manual_pct:.2f}\n"
             self.ser.write(hil_command.encode('utf-8'))
         for _ in range(5):
             m_w_out_target = self.mf_slider.get() 
@@ -883,14 +883,14 @@ class PowerPlantSCADA:
             d1 = self.m_st_in * self.hst_in + self.m_w_in * self.hw_in - m_w_out * h_w_out_curr
             d2 = self.m_st_in + self.m_w_in - m_w_out
 
-            term_denom = (b2 - b1 + (b3*a1)/a3 - (b3*a2)/a1)
+            term_denom = (b2 - b1 + (b3*a1)/a3 - (b3*a2)/a3)
             dm_w_dt = (-b1*d2 - (b3*d1)/a3 + (b3*a1*d2)/a3) / term_denom if term_denom != 0 else 0
             dm_s_dt = d2 - dm_w_dt
             dp_dt = (1/a3) * (d1 - a1*dm_s_dt - a2*dm_w_dt) if a3 != 0 else 0
 
             self.m_w += dm_w_dt * self.dt
             self.m_s += dm_s_dt * self.dt
-            self.P += dp_dt * self.dt
+            self.P += (dp_dt / 100.0) * self.dt
 
             V_tot = 0.25 * np.pi * (self.d_t**2) * self.L_t
             V_w_curr = self.m_w / rho_w_curr
@@ -997,7 +997,7 @@ class PowerPlantSCADA:
         if alarm_state != "NORMAL":
             self.alarm_blink = not self.alarm_blink
             blink_color = self.panel_color
-                        if alarm_state == "TRIP":
+            if alarm_state == "TRIP":
                 active_color = self.accent_red
                 blink_color = self.accent_red if self.alarm_blink else self.panel_color
             else:
@@ -1102,7 +1102,7 @@ def simulate_system(gains):
     prev_cmd_L = m_w_in
     prev_cmd_P = m_st_in
     
-    hw_sat_val = SYSTEM_PARAMS["h_w_sat"]["val"]
+    hw_sat_val = SYSTEM_PARAMS["hw_sat"]["val"]
 
     for i in range(steps):
         L_set, P_set = L_set_arr[i], P_set_arr[i]
@@ -1123,7 +1123,7 @@ def simulate_system(gains):
         
         err_L = L_set - L
         int_L += err_L * dt
-        cmd_L_unclamped = water_ff + (Kp_L * err_L) + (Ki_L * int_L)
+        cmd_L_unclamped = water_ff + (Kp_L * err_L + Ki_L * int_L) * mc_max / 100.0
 
         cmd_L = np.clip(cmd_L_unclamped, mc_lim_min, mc_lim_max)
         if cmd_L_unclamped != cmd_L: int_L -= err_L * dt
@@ -1131,7 +1131,7 @@ def simulate_system(gains):
         err_P = P_set - P
         int_P += err_P * dt
         steam_ff = m_w_in * gamma
-        cmd_P_unclamped = steam_ff + (Kp_P * err_P) + (Ki_P * int_P) 
+        cmd_P_unclamped = steam_ff + (Kp_P * err_P + Ki_P * int_P) * ms_max / 100.0 
         
         cmd_P = np.clip(cmd_P_unclamped, ms_lim_min, ms_lim_max)
         if cmd_P_unclamped != cmd_P: int_P -= err_P * dt
@@ -1183,7 +1183,7 @@ def simulate_system(gains):
         
         m_w += dm_w_dt * dt
         m_s += dm_s_dt * dt
-        P += dp_dt * dt
+        P += (dp_dt / 100.0) * dt
         
         V_tot = 0.25 * np.pi * (d_t**2) * L_t
         V_w_curr = m_w / rho_w_curr
