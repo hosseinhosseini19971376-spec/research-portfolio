@@ -104,9 +104,11 @@ void attachServos()
 {
     if (!servoX.attached()) {
         servoX.attach(SERVO_X_PIN);
+        servoX.write((int)outputX);
     }
     if (!servoY.attached()) {
         servoY.attach(SERVO_Y_PIN);
+        servoY.write((int)outputY);
     }
 }
 
