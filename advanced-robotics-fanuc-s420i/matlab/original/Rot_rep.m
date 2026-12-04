@@ -36,8 +36,8 @@ T=simplify(T1*T2*T3*T4*T5*T6);
 R=T(1:3,1:3);
 %%%%%%%%%%%%%%%%%%% X-Y-Z fixed angles
 pitch=atan2(-R(3,1),sqrt(R(1,1)^2+R(2,1)^2));
-roll=atan2(R(2,1)/cos(pitch),R(1,1)/cos(pitch));
-yaw=atan2(R(3,2)/cos(pitch),R(3,3)/cos(pitch));
+roll=atan2(R(3,2)/cos(pitch),R(3,3)/cos(pitch));
+yaw=atan2(R(2,1)/cos(pitch),R(1,1)/cos(pitch));
 %%%%%%%%%%%%%%%%%%% Z-Y-Z Euler angles
 beta_e=atan2(sqrt(R(3,1)^2+R(3,2)^2),R(3,3));
 alpha_e=atan2(R(2,3)/sin(beta_e),R(1,3)/sin(beta_e));
