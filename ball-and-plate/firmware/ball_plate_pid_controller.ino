@@ -34,7 +34,7 @@ TouchScreen touchScreen(XP, YP, XM, YM, 300);
 Servo servoX;
 Servo servoY;
 
-// Touchscreen raw-to-millimetre conversion factors from the thesis firmware.
+// Touchscreen raw-to-millimetre conversion factors for the current calibration.
 const double X_RAW_TO_MM = 322.0 / 868.0;
 const double Y_RAW_TO_MM = 247.0 / 885.0;
 
@@ -48,7 +48,7 @@ double inputY = 144.0;
 double outputX = 95.0;
 double outputY = 95.0;
 
-// PID gains reported in the thesis.
+// PID gains for the current controller configuration.
 const double KP_X = 0.10;
 const double KI_X = 0.01;
 const double KD_X = 0.06;
@@ -75,8 +75,8 @@ PID pidX(&inputX, &outputX, &setpointX, KP_X, KI_X, KD_X, DIRECT);
 PID pidY(&inputY, &outputY, &setpointY, KP_Y, KI_Y, KD_Y, DIRECT);
 
 /*
- * This contact-detection condition is retained from the thesis:
- * X must be nonzero and Y must be outside the 740-751 raw-count band.
+ * The contact heuristic marks a reading valid when X is nonzero and Y is
+ * outside the 740-751 raw-count band.
  */
 bool isBallDetected(const TSPoint &point)
 {
@@ -137,7 +137,7 @@ void setup()
 
     Serial.begin(115200);
 
-    // The thesis uses the plate centre as the initial position and setpoint.
+    // Initialize the estimated position and setpoint at the plate centre.
     inputX = setpointX;
     inputY = setpointY;
 
@@ -163,7 +163,7 @@ void loop()
             noTouchCount = 0;
             attachServos();
 
-            // A second touchscreen read is retained as in the thesis source.
+            // Read the touchscreen again for the position sample used by the controller.
             TSPoint measuredPoint = touchScreen.getPoint();
 
             inputX = measuredPoint.x * X_RAW_TO_MM;
@@ -184,7 +184,7 @@ void loop()
             noTouchCount++;
 
             if (noTouchCount == 75) {
-                // The extra increment is retained from the thesis implementation.
+                // Advance the no-contact counter before issuing the neutral command.
                 noTouchCount++;
                 commandNeutralPosition();
             }
@@ -193,7 +193,7 @@ void loop()
                 detachServos();
             }
 
-            // Telemetry format retained from the thesis implementation.
+            // Emit the setpoint, measured coordinates, and no-contact counter.
             Serial.print(setpointX);
             Serial.print(",");
             Serial.print(setpointY);
