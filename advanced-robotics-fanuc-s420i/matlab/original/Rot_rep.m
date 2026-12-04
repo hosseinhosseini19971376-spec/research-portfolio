@@ -41,7 +41,10 @@ yaw=atan2(R(3,2)/cos(pitch),R(3,3)/cos(pitch));
 %%%%%%%%%%%%%%%%%%% Z-Y-Z Euler angles
 beta_e=atan2(sqrt(R(3,1)^2+R(3,2)^2),R(3,3));
 alpha_e=atan2(R(2,3)/sin(beta_e),R(1,3)/sin(beta_e));
-gama_e=atan2(R(3,2)/sin(beta_e),R(3,1)/sin(beta_e));
+% For Z-Y-Z Euler angles, gamma uses -R(3,1) in the denominator.
+gama_e=atan2(R(3,2)/sin(beta_e),-R(3,1)/sin(beta_e));
+% The angle-axis and quaternion formulas below are singular at some 0/pi
+% rotation cases; use branch-safe numerical formulas for those configurations.
 %%%%%%%%%%%%%%%%%%% Equivalent angle-axis
 theta_aa=acos((trace(R)-1)/2);
 k_aa=(0.5/sin(theta_aa))*[R(3,2)-R(2,3);R(1,3)-R(3,1);R(2,1)-R(1,2)];
