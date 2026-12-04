@@ -15,6 +15,6 @@ u = getPassivityInput(X(1,:)',U(1,:)');
 % Passivity constraint
 X3 = X(2,3); % q1dot
 X4 = X(2,4); % q2dot
-cineq = X3.*u(1) + X4.*u(2) + rho*(X3.^2 + X4.^2);
+cineq = X3.*nu(1) + X4.*nu(2) + rho*(X3.^2 + X4.^2);
 
 end
