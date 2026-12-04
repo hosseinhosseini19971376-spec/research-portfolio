@@ -113,8 +113,9 @@ w=simplify([s(3,2);s(1,3);s(2,1)])
 Jw_method2=jacobian(w,[teta1dot,teta2dot,teta3dot,teta4dot,teta5dot,teta6dot])
 J_method2=[Jv_method2;Jw_method2]
 
-if(simplify(expand(J_method1-J_method2))==zeros(6,6))
-    disp('two methodes are the same')
+jacobian_difference = simplify(expand(J_method1-J_method2));
+if all(all(isAlways(jacobian_difference == 0, 'Unknown', 'false')))
+    disp('The two Jacobian methods are symbolically equivalent')
 end
 %%%%%%%%%%%%%%%%%%%%%%%dynamic lag
 J1=[cross(z_0,(O_1-O_0));
@@ -179,7 +180,7 @@ for k=1:6
             CC= CC+ cc(i,j,k);
         end
     end
-    C=simplify(expand([C;jacobian(CC,[teta1dot,teta2dot,teta3dot,teta4dot,teta5dot,teta6dot])]));
+    C=simplify(expand([C;sym(1/2)*jacobian(CC,[teta1dot,teta2dot,teta3dot,teta4dot,teta5dot,teta6dot])]));
 end
 
 p1=m1*g;
