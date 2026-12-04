@@ -1,3 +1,8 @@
+% LEGACY SYMBOLIC IK DERIVATION — NOT A VALIDATED SIX-AXIS SOLVER.
+% The planar wrist-centre subproblem is only a draft and has not been shown
+% to reproduce the configured FANUC DH chain. Do not use for robot motion.
+% The target wrist centre requires the desired end-effector rotation z-axis.
+
 clc
 clear all
 
