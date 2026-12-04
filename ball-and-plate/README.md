@@ -1,24 +1,71 @@
-# Two-Axis Ball-and-Plate Position Control Using PID
+# Modeling and PID Control of a Two-Axis Ball-and-Plate System
 
-The goal is to hold a rolling ball at a chosen spot on a plate. A resistive touchscreen measures how far the ball has moved from the target in each direction. An Arduino Mega 2560 uses those two errors to command two servos, tilting the plate around its central pivot to steer the ball back.
+## Project overview
+
+A ball-and-plate mechanism uses a tilting platform to move a ball toward a desired planar position. Two servo motors tilt the plate about its X and Y axes, while a four-wire resistive touchscreen measures the ball's contact coordinates. An Arduino Mega 2560 reads the sensor and runs two independent PID loops to command the servos.
 
 ![Ball-and-plate prototype](assets/prototype.jpg)
 
-## Mechanical model
+## Mechanical arrangement
 
-Tilting the plate accelerates the ball along its surface. Linearizing the Euler–Lagrange equations near the horizontal position gives a local model for each axis. This approximation is most useful for small tilts near the operating point.
+The prototype consists of a plate, a central pivot, two servo-driven tilt axes, and a resistive touchscreen. Tilting the plate changes the component of gravity acting along its surface and causes the ball to accelerate. The supplied mechanical schematic illustrates the platform and servo linkage.
 
-![Plate, pivot and servo linkage for one axis](assets/mechanical-schematic.jpg)
+![Plate, pivot and servo linkage](assets/mechanical-schematic.jpg)
 
-## Feedback controller
+A small-angle model around the horizontal operating position is a useful starting point for analysis. The repository currently provides the prototype image, mechanical schematic, and embedded controller; it does not include a complete executable plant model or a calibrated system-identification dataset.
 
-The Arduino scales the touchscreen readings into millimetres. Every 50 ms, each proportional–integral–derivative (PID) loop compares its measured coordinate with its setpoint and adjusts the corresponding servo angle. Both servos use a neutral command of 95° and a command range of 20° to 160°.
+## Feedback architecture
 
-| Axis | Setpoint | Proportional gain | Integral gain | Derivative gain | Servo pin |
-| --- | ---: | ---: | ---: | ---: | --- |
-| X | 175 mm | 0.10 | 0.01 | 0.06 | D5 |
-| Y | 144 mm | 0.30 | 0.08 | 0.13 | D6 |
+The firmware converts raw touchscreen readings into millimetre-scale X and Y coordinates. Each axis has its own PID controller and servo output.
 
-The sketch streams the measured position and target over serial at 115200 baud. The embedded implementation uses Arduino C++. MATLAB and Simulink support plant modelling and parameter estimation.
+| Parameter | X axis | Y axis |
+|---|---:|---:|
+| Setpoint | 175 mm | 144 mm |
+| Proportional gain | 0.10 | 0.30 |
+| Integral gain | 0.01 | 0.08 |
+| Derivative gain | 0.06 | 0.13 |
+| Servo signal pin | D5 | D6 |
 
-[Controller sketch](firmware/ball_plate_pid_controller.ino) · [Wiring and firmware setup](firmware/README.md)
+Common controller settings:
+
+- Arduino board: Mega 2560
+- PID sample time: 50 ms
+- Neutral servo command: 95°
+- Servo command limits: 20° to 160°
+- Serial baud rate: 115200
+
+## Hardware and software
+
+Required hardware:
+
+- Arduino Mega 2560
+- Two MG946 servo motors
+- Four-wire resistive touchscreen
+- Suitable external servo power supply with a common ground to the controller
+
+Touchscreen pin mapping:
+
+| Touchscreen signal | Arduino pin |
+|---|---|
+| YP | A0 |
+| XM | A1 |
+| YM | D3 |
+| XP | D4 |
+
+Required Arduino libraries:
+
+- PID_v1
+- Adafruit TouchScreen
+- Servo
+
+Open [the firmware sketch](firmware/ball_plate_pid_controller.ino) in the Arduino IDE, select the Mega 2560 board, install the libraries, verify the pin mapping, and upload the sketch. Follow the [firmware setup notes](firmware/README.md) before connecting the ball or allowing the servos to move through their full range.
+
+## Firmware behavior
+
+The sketch reads the touchscreen, converts the readings to position estimates, computes the two PID outputs, and commands the corresponding servos. It includes a target-band counter and a monitoring loop that re-enables regulation when the estimated ball position leaves the target region.
+
+The current contact heuristic uses raw touchscreen coordinates: X must be nonzero and Y must lie outside the 740–751 exclusion band. It is not a pressure-based contact measurement. The current sketch emits diagnostic serial values in its no-contact branch; it does not provide a continuous telemetry stream for every valid contact sample.
+
+## Limitations and validation status
+
+Touchscreen orientation, coordinate scaling, contact detection, servo direction, mechanical travel, and power integrity must be calibrated on the actual prototype. The controller gains and setpoints are configuration values, not evidence of a quantified settling time or positioning accuracy. No physical performance log or independently verified closed-loop test result is included in this repository.
