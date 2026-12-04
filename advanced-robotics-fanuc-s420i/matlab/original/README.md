@@ -1,3 +1,5 @@
-# FANUC S-420i MATLAB Scripts
+# Supplementary MATLAB Scripts
 
-The scripts in this folder cover forward and inverse kinematics, orientation representations, singularities, workspace sampling and end-effector paths. The [parent directory](../) groups the implementations by modelling task.
+This directory contains additional scripts for inverse kinematics, orientation representations, workspace exploration, singularity analysis, and end-effector path visualization.
+
+These scripts are supplementary to the structured implementations in the parent `matlab/` directory. Review their coordinate conventions, variable definitions, and joint limits before execution; they are retained as exploratory material and are not represented as a validated, turnkey simulation suite.
