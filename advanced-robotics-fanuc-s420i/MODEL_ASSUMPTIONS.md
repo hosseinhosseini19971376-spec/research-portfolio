@@ -60,3 +60,7 @@ Until these values and conventions are supplied and validated, the dynamics scri
 
 - [FANUC S-420i specification sheet](https://tupunatron.com/wp-content/uploads/2021/09/FT-S-420i-Fanuc-robot.pdf) — variant-dependent reach and axis travel spans.
 - [S-420i Mechanical Unit Maintenance Manual, B-80505EN/06](https://studylib.net/doc/28215764/s-420i-mechanical-unit-maintenance) — example controller axis-limit settings and warnings about relying on software limits alone.
+
+## Inverse-kinematics status
+
+The supplementary symbolic inverse-kinematics script includes a wrist-centre offset based on the desired end-effector z-axis and a positive-elbow planar branch. However, an independent numerical spot-check did not recover the test joint angles when the script's planar subproblem was compared with the configured DH chain. The analytic inverse-kinematics derivation is therefore not validated for this robot model and must not be used to command physical motion. A complete solver must be re-derived from the confirmed robot variant and checked against forward kinematics over reachable test poses.
