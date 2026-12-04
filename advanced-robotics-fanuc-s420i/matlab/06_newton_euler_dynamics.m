@@ -82,7 +82,7 @@ end
 TAU = [tau_link{1}; tau_link{2}; tau_link{3}; ...
        tau_link{4}; tau_link{5}; tau_link{6}];
 M = simplify(jacobian(TAU, qdd));
-C = simplify(jacobian(TAU, qdot));
+C = simplify(sym(1/2)*jacobian(TAU, qdot));
 Gvec = simplify(subs(subs(TAU, qdot.', zeros(6,1)), qdd.', zeros(6,1)));
 
 save('fanuc_s420i_newton_euler_symbolic.mat', 'TAU','M','C','Gvec');
