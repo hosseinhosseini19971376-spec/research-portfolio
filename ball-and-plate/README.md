@@ -64,7 +64,7 @@ Open [the firmware sketch](firmware/ball_plate_pid_controller.ino) in the Arduin
 
 The sketch reads the touchscreen, converts the readings to position estimates, computes the two PID outputs, and commands the corresponding servos. It includes a target-band counter and a monitoring loop that re-enables regulation when the estimated ball position leaves the target region.
 
-The current contact heuristic uses raw touchscreen coordinates: X must be nonzero and Y must lie outside the 740–751 exclusion band. It is not a pressure-based contact measurement. The current sketch emits diagnostic serial values in its no-contact branch; it does not provide a continuous telemetry stream for every valid contact sample.
+The current contact heuristic uses raw touchscreen coordinates: X must be nonzero and Y must lie outside the 740–751 exclusion band. It is not a pressure-based contact measurement. The stability counter advances only on 50 ms PID updates and resets on out-of-band or no-contact samples; 125 consecutive in-band samples correspond to approximately 6.25 seconds. During no-contact periods, the controller commands neutral servo angles after 3.75 seconds and detaches the servos after 7.5 seconds. The monitoring loop validates contact before using coordinates. Diagnostic serial output is emitted in the no-contact branch; continuous telemetry for every valid sample is not provided.
 
 ## Limitations and validation status
 
